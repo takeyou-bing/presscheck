@@ -14,3 +14,4 @@
 - 2026-12-02 — 예시·예외 문장의 출처 추적 필요 → bad_examples·good_examples·exceptions를 {text, source_id} 객체로 정의, 작성자 설명용 예시는 source_id를 null로 둠
 - 2026-12-02 — 기준표 초안 작성(공통 10·식품 9·화장품 8·의료제약 10, 출처 19) → 세부 항·호, checked_at, 출처 url·last_checked는 "TODO-확인"으로 남김(사람이 원문 대조 후 채움). 출처가 확실하지 않은 규정은 넣지 않음
 - 2026-12-02 — 기준표 검증 자동화 → scripts/validate-criteria.ts(npm run validate): 스키마, id 중복, source_id 연결, source_type 일치 검사, TODO 개수 출력. 일부러 틀린 파일로 오류 검출 확인
+- 2026-12-02 — 기준표 원문 확인을 사람이 해야 함 → docs/criteria-review-guide.md에 Claude Code 대화·앱 브라우저 중심 절차 정리, scripts/list-todos.ts(npm run todo)로 TODO 위치를 항목 단위로 출력
