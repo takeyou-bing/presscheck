@@ -15,3 +15,5 @@
 - 2026-12-02 — 기준표 초안 작성(공통 10·식품 9·화장품 8·의료제약 10, 출처 19) → 세부 항·호, checked_at, 출처 url·last_checked는 "TODO-확인"으로 남김(사람이 원문 대조 후 채움). 출처가 확실하지 않은 규정은 넣지 않음
 - 2026-12-02 — 기준표 검증 자동화 → scripts/validate-criteria.ts(npm run validate): 스키마, id 중복, source_id 연결, source_type 일치 검사, TODO 개수 출력. 일부러 틀린 파일로 오류 검출 확인
 - 2026-12-02 — 기준표 원문 확인을 사람이 해야 함 → docs/criteria-review-guide.md에 Claude Code 대화·앱 브라우저 중심 절차 정리, scripts/list-todos.ts(npm run todo)로 TODO 위치를 항목 단위로 출력
+- 2026-12-02 — COMMON-01 원문 대조(표시광고법 제3조, 시행령 제3조, law.go.kr) → legal_basis를 제3조 제1항 제1호 / 시행령 제3조 제1항으로 확정, 원문에 없는 '수사적 표현' 예외 삭제, checked_at 기록(사용자 승인)
+- 2026-12-02 — COMMON-02~04 원문 대조(표시광고법 제3조 제1항 제2~4호, 시행령 제3조 제2~4항) → legal_basis 확정, COMMON-03 출처를 법률로 변경·rule을 '우량하거나 유리'로 수정, COMMON-04 rule을 원문의 두 유형(근거 없는 비방·불리한 사실만 비방)으로 수정(사용자 승인)
