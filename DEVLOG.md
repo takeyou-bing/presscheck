@@ -11,3 +11,6 @@
 - 2026-12-02 — 1단계 확인 → npm run build·npm run lint 통과, localhost:3000에서 기본 화면(업종 선택·입력창) 표시 확인
 - 2026-12-02 — 키 파일이 .env.local.txt로 저장돼 Next.js가 읽지 못함 → 사용자 승인 후 .env.local로 이름 변경
 - 2026-12-02 — 저장소 연결 → git 초기화 후 .env.local·docs PDF 제외 확인, 첫 커밋을 github.com/takeyou-bing/presscheck(main)에 푸시
+- 2026-12-02 — 예시·예외 문장의 출처 추적 필요 → bad_examples·good_examples·exceptions를 {text, source_id} 객체로 정의, 작성자 설명용 예시는 source_id를 null로 둠
+- 2026-12-02 — 기준표 초안 작성(공통 10·식품 9·화장품 8·의료제약 10, 출처 19) → 세부 항·호, checked_at, 출처 url·last_checked는 "TODO-확인"으로 남김(사람이 원문 대조 후 채움). 출처가 확실하지 않은 규정은 넣지 않음
+- 2026-12-02 — 기준표 검증 자동화 → scripts/validate-criteria.ts(npm run validate): 스키마, id 중복, source_id 연결, source_type 일치 검사, TODO 개수 출력. 일부러 틀린 파일로 오류 검출 확인
