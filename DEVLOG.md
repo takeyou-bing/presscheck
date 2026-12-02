@@ -10,3 +10,4 @@
 - 2026-12-02 — 템플릿의 Google Fonts(Geist)는 빌드 때 외부 요청이 필요하고 한글을 지원하지 않음 → 시스템 한글 글꼴(맑은 고딕 등)로 교체
 - 2026-12-02 — 1단계 확인 → npm run build·npm run lint 통과, localhost:3000에서 기본 화면(업종 선택·입력창) 표시 확인
 - 2026-12-02 — 키 파일이 .env.local.txt로 저장돼 Next.js가 읽지 못함 → 사용자 승인 후 .env.local로 이름 변경
+- 2026-12-02 — 저장소 연결 → git 초기화 후 .env.local·docs PDF 제외 확인, 첫 커밋을 github.com/takeyou-bing/presscheck(main)에 푸시
