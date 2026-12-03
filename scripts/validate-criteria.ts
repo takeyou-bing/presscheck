@@ -4,10 +4,11 @@
  * - 기준 id 중복 검사 (모든 파일 통틀어)
  * - source_id 연결 검사 (항목·예시·예외), 항목 source_type과 출처 type 일치 검사
  * - data/upcoming.json 스키마·source_id·affects(기준 id) 연결 검사
+ * - eval/cases/*.json 정답지 검사 (기준 id 존재·업종 일치, 인용·clean_phrases가 본문에 그대로 있는지)
  * - 남은 "TODO-확인" 개수 출력
  * 오류가 있으면 exit code 1. TODO는 오류가 아니라 보고만 한다.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { ZodError } from "zod";
 import {
@@ -18,11 +19,13 @@ import {
   type CriteriaFile,
   type Source,
 } from "../lib/criteria";
+import { EvalCaseSchema } from "../lib/eval-cases";
 
 const ROOT = path.resolve(__dirname, "..");
 const CRITERIA_DIR = path.join(ROOT, "data", "criteria");
 const SOURCES_PATH = path.join(ROOT, "data", "sources.json");
 const UPCOMING_PATH = path.join(ROOT, "data", "upcoming.json");
+const EVAL_DIR = path.join(ROOT, "eval", "cases");
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -82,6 +85,8 @@ if (sourcesRaw !== undefined) {
 // ---------- data/criteria/*.json ----------
 const files = readdirSync(CRITERIA_DIR).filter((f) => f.endsWith(".json")).sort();
 const seenIds = new Map<string, string>();
+/** 기준 id → 업종·patterns (정답지 검사용) */
+const itemInfo = new Map<string, { industry: string; patterns: string[] }>();
 const usedSources = new Set<string>();
 const todoByFile = new Map<string, Map<string, number>>();
 const summary: { file: string; industry: string; count: number }[] = [];
@@ -112,6 +117,7 @@ for (const file of files) {
     const prev = seenIds.get(item.id);
     if (prev) errors.push(`${where}: id 중복 (이미 ${prev}에 있음)`);
     else seenIds.set(item.id, rel);
+    itemInfo.set(item.id, { industry: data.industry, patterns: item.patterns });
 
     const src = sources.get(item.source_id);
     if (!src) errors.push(`${where}: source_id "${item.source_id}"가 sources.json에 없습니다`);
@@ -155,6 +161,59 @@ if (upcomingRaw !== undefined) {
   }
 }
 
+// ---------- eval/cases/*.json ----------
+const evalSummary = { total: 0, byType: new Map<string, number>(), expected: 0, clean: 0 };
+if (existsSync(EVAL_DIR)) {
+  const evalIds = new Set<string>();
+  for (const file of readdirSync(EVAL_DIR).filter((f) => f.endsWith(".json")).sort()) {
+    const rel = `eval/cases/${file}`;
+    const raw = readJson(path.join(EVAL_DIR, file));
+    if (raw === undefined) continue;
+    const parsed = EvalCaseSchema.safeParse(raw);
+    if (!parsed.success) {
+      formatZod(rel, parsed.error);
+      continue;
+    }
+    const c = parsed.data;
+    const where = `${rel} ${c.id}`;
+    if (evalIds.has(c.id)) errors.push(`${where}: id 중복`);
+    evalIds.add(c.id);
+    evalSummary.total++;
+    evalSummary.byType.set(c.type, (evalSummary.byType.get(c.type) ?? 0) + 1);
+    evalSummary.expected += c.expected.length;
+    evalSummary.clean += c.clean_phrases.length;
+
+    if (c.type === "clean" && c.expected.length > 0) errors.push(`${where}: clean 자료인데 expected가 있습니다`);
+    if (c.type !== "clean" && c.expected.length === 0) errors.push(`${where}: ${c.type} 자료인데 expected가 비어 있습니다`);
+
+    const countIn = (phrase: string) => c.text.split(phrase).length - 1;
+    c.expected.forEach((ex, i) => {
+      const n = countIn(ex.quote);
+      if (n === 0) errors.push(`${where}: expected[${i}] 인용이 본문에 없습니다 — "${ex.quote}"`);
+      else if (n > 1) warnings.push(`${where}: expected[${i}] 인용이 본문에 ${n}번 나옵니다 — "${ex.quote}"`);
+      for (const cid of ex.criterion_ids) {
+        const info = itemInfo.get(cid);
+        if (!info) errors.push(`${where}: expected[${i}]의 기준 id "${cid}"가 기준표에 없습니다`);
+        else if (info.industry !== "common" && info.industry !== c.industry) {
+          errors.push(`${where}: expected[${i}]의 "${cid}"는 ${info.industry} 기준이라 ${c.industry} 자료에 쓸 수 없습니다`);
+        } else if (c.type === "implicit") {
+          // 금지어 없이 효능을 암시하는 자료인지 확인 (경고만)
+          const hit = info.patterns.filter((p) => ex.quote.includes(p));
+          if (hit.length) warnings.push(`${where}: implicit 인용에 ${cid} 금지어가 들어 있습니다 (${hit.join(", ")})`);
+        }
+      }
+    });
+    c.clean_phrases.forEach((ph, i) => {
+      if (countIn(ph) === 0) errors.push(`${where}: clean_phrases[${i}]가 본문에 없습니다 — "${ph}"`);
+      for (const ex of c.expected) {
+        if (ph.includes(ex.quote) || ex.quote.includes(ph)) {
+          errors.push(`${where}: clean_phrases[${i}]가 expected 인용과 겹칩니다 — "${ph}"`);
+        }
+      }
+    });
+  }
+}
+
 for (const id of sources.keys()) {
   if (!usedSources.has(id)) warnings.push(`data/sources.json: ${id}는 기준 항목이나 시행 예정 규제에서 쓰이지 않습니다`);
 }
@@ -163,6 +222,13 @@ for (const id of sources.keys()) {
 console.log("\n[기준표]");
 for (const s of summary) console.log(`  ${s.file.padEnd(28)} ${s.industry.padEnd(10)} 항목 ${s.count}개`);
 console.log(`  합계 ${summary.reduce((a, s) => a + s.count, 0)}개, 출처 ${sources.size}개, 시행 예정 규제 ${upcomingCount}개`);
+
+if (evalSummary.total) {
+  const types = [...evalSummary.byType.entries()].map(([k, v]) => `${k} ${v}`).join(", ");
+  console.log(
+    `\n[평가셋] eval/cases ${evalSummary.total}건 (${types}), 정답 구절 ${evalSummary.expected}개, clean_phrases ${evalSummary.clean}개`,
+  );
+}
 
 console.log(`\n[남은 ${TODO_MARK}]`);
 let todoTotal = 0;
