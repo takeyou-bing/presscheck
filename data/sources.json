@@ -14,8 +14,8 @@
     "type": "law",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/법령/식품등의표시ㆍ광고에관한법률",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-food-labeling-decree",
@@ -23,8 +23,8 @@
     "type": "law",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/법령/식품등의표시ㆍ광고에관한법률시행령",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-cosmetics-act",
