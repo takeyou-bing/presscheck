@@ -68,8 +68,8 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/부당한표시ㆍ광고행위의유형및기준지정고시",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-ftc-comparative-ad",
@@ -86,8 +86,8 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/추천ㆍ보증등에관한표시ㆍ광고심사지침",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-ftc-environmental",
@@ -95,17 +95,17 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/환경관련표시·광고에관한심사지침",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-ftc-substantiation",
-    "name": "표시·광고 실증에 관한 운영고시 (공정거래위원회)",
+    "name": "표시ㆍ광고 내용의 실증에 관한 운영 고시 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/표시ㆍ광고내용의실증에관한운영고시",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-ftc-important-info",
@@ -113,8 +113,8 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/중요한표시·광고사항고시",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-mfds-food-unfair-ad",
