@@ -60,7 +60,16 @@
     "watch": "api",
     "law_id": "",
     "url": "https://www.law.go.kr/법령/의료법",
-    "last_checked": "TODO-확인"
+    "last_checked": "2026-12-03"
+  },
+  {
+    "source_id": "law-medical-service-decree",
+    "name": "의료법 시행령",
+    "type": "law",
+    "watch": "api",
+    "law_id": "",
+    "url": "https://www.law.go.kr/법령/의료법시행령",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-pharmaceutical-affairs-act",
@@ -69,7 +78,16 @@
     "watch": "api",
     "law_id": "",
     "url": "https://www.law.go.kr/법령/약사법",
-    "last_checked": "TODO-확인"
+    "last_checked": "2026-12-03"
+  },
+  {
+    "source_id": "law-drug-safety-rule",
+    "name": "의약품 등의 안전에 관한 규칙",
+    "type": "law",
+    "watch": "api",
+    "law_id": "",
+    "url": "https://www.law.go.kr/법령/의약품등의안전에관한규칙",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-ftc-unfair-ad-types",

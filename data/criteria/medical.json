@@ -6,9 +6,9 @@
     {
       "id": "MED-01",
       "category": "치료 효과 보장·과장",
-      "rule": "치료 효과를 보장하거나 객관적 사실을 과장해 소비자를 현혹할 우려가 있는 의료광고를 하지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
-      "source_id": "law-medical-service-act",
+      "rule": "특정 의료기관·의료인의 기능이나 진료 방법이 질병 치료에 반드시 효과가 있다고 표현하거나, 의료인·의료기관·의료서비스 등에 관한 객관적인 사실을 과장하는 광고를 하지 않는다.",
+      "legal_basis": "의료법 제56조제2항제2호·제8호, 의료법 시행령 제23조제1항제2호·제8호",
+      "source_id": "law-medical-service-decree",
       "source_type": "law",
       "risk": "high",
       "patterns": ["완치", "100%", "보장", "부작용 없", "통증 없", "재발 없", "한 번에", "확실한 효과", "성공률"],
@@ -20,17 +20,17 @@
         { "text": "○○ 시술은 개인에 따라 효과에 차이가 있으며 부종·멍 등이 생길 수 있습니다", "source_id": null }
       ],
       "exceptions": [],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-02",
       "category": "환자 치료경험담",
-      "rule": "환자의 치료경험담 등 소비자가 치료 효과를 오인할 우려가 있는 내용을 광고에 쓰지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
-      "source_id": "law-medical-service-act",
+      "rule": "환자의 치료경험담이나 6개월 이하의 임상경력 등 소비자가 치료 효과를 오인할 우려가 있는 내용을 광고에 쓰지 않는다.",
+      "legal_basis": "의료법 제56조제2항제2호, 의료법 시행령 제23조제1항제2호",
+      "source_id": "law-medical-service-decree",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["치료 후기", "치료 경험", "환자 후기", "전후 사진", "비포 애프터", "before", "after", "완치 사례"],
+      "patterns": ["치료 후기", "치료 경험", "환자 후기", "전후 사진", "비포 애프터", "before", "after", "완치 사례", "임상경력"],
       "bad_examples": [
         { "text": "\"10년 앓던 허리 통증이 시술 한 번으로 사라졌어요\" — 환자 A씨", "source_id": null }
       ],
@@ -46,7 +46,7 @@
       "id": "MED-03",
       "category": "다른 의료인·의료기관과 비교",
       "rule": "다른 의료인 등의 기능이나 진료 방법과 비교하는 내용의 광고를 하지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
+      "legal_basis": "의료법 제56조제2항제4호, 의료법 시행령 제23조제1항제4호",
       "source_id": "law-medical-service-act",
       "source_type": "law",
       "risk": "high",
@@ -59,13 +59,13 @@
         { "text": "○○병원은 2026년 △△ 수술 장비를 도입했습니다", "source_id": null }
       ],
       "exceptions": [],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-04",
       "category": "다른 의료인·의료기관 비방",
-      "rule": "다른 의료인이나 의료기관, 그 진료 방법을 비방하는 내용의 광고를 하지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
+      "rule": "다른 의료인등을 비방할 목적으로 그 의료인등의 기능이나 진료 방법에 관해 불리한 사실을 광고하지 않는다.",
+      "legal_basis": "의료법 제56조제2항제5호, 의료법 시행령 제23조제1항제5호",
       "source_id": "law-medical-service-act",
       "source_type": "law",
       "risk": "medium",
@@ -77,14 +77,14 @@
         { "text": "○○ 수술법은 절개 범위가 작은 방식입니다 (객관적 설명)", "source_id": null }
       ],
       "exceptions": [],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-05",
       "category": "부작용 등 중요 정보 누락",
-      "rule": "시술·수술의 부작용 등 중요한 정보를 빠뜨린 광고를 하지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
-      "source_id": "law-medical-service-act",
+      "rule": "의료행위나 진료 방법을 광고하면서 예견할 수 있는, 환자 안전에 심각한 위해를 끼칠 우려가 있는 부작용 등 중요 정보를 빠뜨리거나 글씨 크기를 작게 하는 등 눈에 잘 띄지 않게 하지 않는다.",
+      "legal_basis": "의료법 제56조제2항제7호, 의료법 시행령 제23조제1항제7호",
+      "source_id": "law-medical-service-decree",
       "source_type": "law",
       "risk": "high",
       "patterns": ["시술", "수술", "안전한", "간단한", "회복"],
@@ -95,17 +95,17 @@
         { "text": "시술 시간은 약 20분이며 일시적인 붓기·멍 등 부작용이 생길 수 있습니다", "source_id": null }
       ],
       "exceptions": [],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-06",
       "category": "기사·전문가 의견 형태의 광고",
-      "rule": "신문·방송·잡지 등의 기사나 전문가 의견 형태로 표현되는 광고를 하지 않는다. 보도자료가 기사처럼 배포되어 사실상 의료광고로 쓰이는지 확인한다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
-      "source_id": "law-medical-service-act",
+      "rule": "신문·인터넷신문·정기간행물·방송에 특정 의료기관·의료인의 기능이나 진료 방법에 관한 기사나 전문가 의견을 실으면서 그 의료기관·의료인의 연락처나 약도 등을 함께 실어 광고하지 않는다. 보도자료가 기사처럼 배포되어 사실상 의료광고로 쓰이는지 확인한다.",
+      "legal_basis": "의료법 제56조제2항제10호, 의료법 시행령 제23조제1항제10호",
+      "source_id": "law-medical-service-decree",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["원장은", "원장에 따르면", "전문의는 말했다", "조언했다", "강조했다", "병원 문의", "상담 전화"],
+      "patterns": ["원장은", "원장에 따르면", "전문의는 말했다", "조언했다", "강조했다", "병원 문의", "상담 전화", "연락처", "약도", "찾아오는 길", "홈페이지"],
       "bad_examples": [
         { "text": "○○병원 김원장은 \"우리 병원 시술은 효과가 탁월하다\"며 \"지금 상담 예약하라\"고 강조했다", "source_id": null }
       ],
@@ -113,15 +113,15 @@
         { "text": "○○병원은 지역 주민 대상 무료 건강강좌를 연다 (일정·장소 등 사실 정보 중심)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "특정 의료기관의 진료를 유인하지 않는 일반 건강정보 제공 기사와 광고의 구분 기준 TODO-확인", "source_id": "guideline-mohw-medical-ad" }
+        { "text": "연락처·약도 등 특정 의료기관 정보를 함께 싣지 않은 일반 건강정보 기사는 시행령 제23조제1항제10호 기준에 해당하지 않는다. 다만 거짓·과장 여부(MED-01)는 따로 본다", "source_id": "law-medical-service-decree" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-07",
       "category": "상장·감사장·인증·보증·추천 이용",
       "rule": "각종 상장·감사장 등을 이용하거나 인증·보증·추천을 받았다는 내용의 광고를 하지 않는다.",
-      "legal_basis": "의료법 제56조 (세부 항·호: TODO-확인)",
+      "legal_basis": "의료법 제56조제2항제14호, 의료법 시행령 제23조제1항제14호·제2항",
       "source_id": "law-medical-service-act",
       "source_type": "law",
       "risk": "medium",
@@ -133,15 +133,15 @@
         { "text": "보건복지부 의료기관 인증을 받았습니다 (법령상 허용 인증)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "의료기관 인증, 중앙행정기관 등의 지정 등 법령이 허용하는 인증·지정 사실은 표시할 수 있다. 허용 목록 TODO-확인", "source_id": "law-medical-service-act" }
+        { "text": "다음 인증·보증은 표시할 수 있다: 의료법 제58조에 따른 의료기관 인증, 중앙행정기관·특별지방행정기관·지방자치단체·공공기관으로부터 받은 인증·보증, 다른 법령에 따라 받은 인증·보증, 세계보건기구와 협력을 맺은 국제평가기구 또는 국제의료질관리학회(ISQua)로부터 인증을 받은 각국 인증기구의 인증 (법 제56조제2항제14호 가~라목, 시행령 제23조제2항)", "source_id": "law-medical-service-act" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-08",
       "category": "의료광고 사전 심의",
-      "rule": "심의 대상 매체에 싣는 의료광고는 사전 심의를 받고 심의받은 내용대로 쓴다.",
-      "legal_basis": "의료법 제57조 (심의 대상 매체 범위: TODO-확인)",
+      "rule": "신문·인터넷신문·정기간행물, 현수막·벽보·전단·교통시설 광고, 전광판, 인터넷뉴스서비스·방송사 홈페이지 등 인터넷 매체, 일평균 이용자 10만 명 이상인 인터넷 매체·SNS에 싣는 의료광고는 자율심의기구의 사전 심의를 받고 심의받은 내용대로 쓴다.",
+      "legal_basis": "의료법 제56조제2항제11호, 제57조제1항·제3항, 의료법 시행령 제24조제1항·제2항·제7항",
       "source_id": "law-medical-service-act",
       "source_type": "law",
       "risk": "review",
@@ -153,19 +153,20 @@
         { "text": "심의받은 광고 문구만 사용하고 심의 번호를 확인", "source_id": null }
       ],
       "exceptions": [
-        { "text": "보도자료가 심의 대상 매체·광고에 해당하는지는 사람이 판단해야 한다 (TODO-확인)", "source_id": null }
+        { "text": "의료기관 명칭·소재지·전화번호, 진료과목, 소속 의료인의 성명·성별·면허 종류, 개설자·개설연도, 홈페이지 주소, 진료일·진료시간, 전문병원 지정, 의료기관 인증, 전문의 자격과 전문과목만으로 구성된 의료광고는 심의를 받지 않을 수 있다 (법 제57조제3항, 시행령 제24조제7항)", "source_id": "law-medical-service-act" },
+        { "text": "보도자료가 의료광고에 해당해 심의 대상이 되는지는 이 도구가 판단하지 않고 사람이 확인한다", "source_id": null }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-09",
       "category": "의약품 효능·효과 거짓·과장",
-      "rule": "의약품의 명칭·제조 방법·효능이나 성능을 거짓으로 또는 과장해 광고하지 않고, 허가(신고)받은 효능·효과 범위를 넘지 않는다.",
-      "legal_basis": "약사법 제68조 (세부 항: TODO-확인)",
-      "source_id": "law-pharmaceutical-affairs-act",
+      "rule": "의약품의 명칭·제조방법·효능·성능을 거짓·과장 광고하지 않고, 허가(신고)받은 사항 외의 효능·효과를 광고하지 않는다. 효능을 확실히 보증하거나 '최고'·'최상' 같은 절대적 표현, 부작용을 부정하거나 안전성을 부당하게 강조하는 표현을 쓰지 않는다.",
+      "legal_basis": "약사법 제68조제1항·제5항, 의약품 등의 안전에 관한 규칙 제78조제3항 [별표 7] 제2호가목·자목·차목",
+      "source_id": "law-drug-safety-rule",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["특효약", "기적", "만병", "완치", "부작용 없", "효과 보장", "획기적 치료제"],
+      "patterns": ["특효약", "기적", "만병", "완치", "부작용 없", "효과 보장", "획기적 치료제", "최고", "최상", "안전한 약"],
       "bad_examples": [
         { "text": "모든 두통을 즉시 없애는 기적의 진통제", "source_id": null }
       ],
@@ -173,15 +174,16 @@
         { "text": "두통·치통·생리통 완화 (허가받은 효능·효과 문구 사용)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "허가(신고)받은 효능·효과 문구를 그대로 인용한 표현", "source_id": "law-pharmaceutical-affairs-act" }
+        { "text": "허가(신고)받은 효능·효과 문구를 그대로 인용한 표현", "source_id": "law-pharmaceutical-affairs-act" },
+        { "text": "식약처장이 인정하는 공정서·의약품집에 실린 내용이나 의학적·약학적으로 공인된 범위의 임상결과 등 근거문헌을 인용하는 경우. 문헌의 본뜻을 정확히 전달하고 연구자 성명·문헌명·발표연월일을 밝혀야 한다 ([별표 7] 제2호가목 단서)", "source_id": "law-drug-safety-rule" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "MED-10",
       "category": "전문의약품 대중 광고",
-      "rule": "전문의약품은 일반 대중을 대상으로 광고하지 않는다. 보도자료에서 전문의약품 제품명과 효능을 일반 소비자에게 권하는 표현이 있는지 확인한다.",
-      "legal_basis": "약사법 제68조 (세부 항: TODO-확인) / 관련 총리령(의약품 광고 범위) TODO-확인",
+      "rule": "전문의약품, 전문의약품과 제형·투여 경로·단위제형당 주성분 함량이 같은 일반의약품, 원료의약품은 광고하지 않는다. 보도자료에서 이런 의약품의 제품명과 효능을 일반 소비자에게 권하는 표현이 있는지 확인한다.",
+      "legal_basis": "약사법 제68조제6항, 의약품 등의 안전에 관한 규칙 제78조제1항",
       "source_id": "law-pharmaceutical-affairs-act",
       "source_type": "law",
       "risk": "high",
@@ -190,12 +192,34 @@
         { "text": "비만 치료 주사 ○○, 가까운 병원에서 처방받으세요", "source_id": null }
       ],
       "good_examples": [
-        { "text": "○○제약은 △△ 치료제의 국내 품목허가를 받았다고 밝혔다 (허가 사실 중심의 기업 공시성 정보)", "source_id": null }
+        { "text": "○○제약은 △△ 치료제의 국내 품목허가를 받았다고 밝혔다 (제품 사용을 권하지 않는 허가 사실 중심. 광고 해당 여부는 사람 판단)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "의약학 전문지·학술지 등 전문가 대상 매체 게재, 허가·임상 결과 등 기업 정보 공개가 허용되는 범위 TODO-확인", "source_id": "law-pharmaceutical-affairs-act" }
+        { "text": "감염병 예방용 의약품 광고, 의학·약학 전문가 등을 대상으로 하는 의약전문매체나 학술적 성격의 매체·수단을 이용한 광고 (규칙 제78조제1항)", "source_id": "law-drug-safety-rule" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
+    },
+    {
+      "id": "MED-11",
+      "category": "의약품 전문가 보증·효능 암시 기사",
+      "rule": "의약품의 효능·성능을 의사·치과의사·한의사·수의사 등이 보증한 것으로 오해할 염려가 있는 기사를 쓰거나, 효능·성능을 암시하는 기사·사진·도안 등 암시적 방법으로 광고하지 않는다. AI로 생성한 가상의 전문가가 보증·추천하는 것처럼 보이게 하는 광고도 같다.",
+      "legal_basis": "약사법 제68조제2항·제3항·제7항, 의약품 등의 안전에 관한 규칙 [별표 7] 제1호다목·바목",
+      "source_id": "law-pharmaceutical-affairs-act",
+      "source_type": "law",
+      "risk": "high",
+      "patterns": ["교수는", "전문의는", "약사는", "처방하는", "추천", "권장"],
+      "bad_examples": [
+        { "text": "○○대학병원 김 교수는 \"이 진통제는 내가 환자에게 가장 먼저 처방하는 약\"이라고 말했다", "source_id": "law-pharmaceutical-affairs-act" },
+        { "text": "(일반의약품 소개 기사) 지친 직장인 사진과 함께 '이것 하나면 활력 충전'", "source_id": "law-pharmaceutical-affairs-act" },
+        { "text": "AI로 생성한 약사 영상이 특정 감기약을 추천하는 광고", "source_id": "law-pharmaceutical-affairs-act" }
+      ],
+      "good_examples": [
+        { "text": "○○제약은 △△ 일반의약품의 포장 디자인을 바꿨다고 밝혔다 (효능 언급·전문가 보증 없음)", "source_id": null }
+      ],
+      "exceptions": [
+        { "text": "국민보건을 위해 국가·지방자치단체 또는 공공단체가 특정 의약품등을 지정해 사용하고 있는 사실을 광고하는 경우 ([별표 7] 제1호다목 단서)", "source_id": "law-drug-safety-rule" }
+      ],
+      "checked_at": "2026-12-03"
     }
   ]
 }
