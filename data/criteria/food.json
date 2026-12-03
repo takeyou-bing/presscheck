@@ -6,37 +6,42 @@
     {
       "id": "FOOD-01",
       "category": "질병 예방·치료 효능 표시",
-      "rule": "식품(건강기능식품 포함)이 질병을 예방하거나 치료하는 효능이 있는 것처럼 표현하지 않는다.",
-      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제1호",
-      "source_id": "law-food-labeling-act",
+      "rule": "식품(건강기능식품 포함)이 질병(질병군)의 발생을 예방하거나 치료한다는 내용, 질병의 특징적인 징후·증상에 예방·치료 효과가 있다는 내용을 표현하거나, 질병 관련 제품명·학술자료·사진 등으로 질병과의 연관성을 암시하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제1호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제1호",
+      "source_id": "law-food-labeling-decree",
       "source_type": "law",
       "risk": "high",
       "patterns": ["치료", "예방", "완치", "개선", "당뇨", "고혈압", "암", "항암", "변비 해결", "아토피", "치매"],
       "bad_examples": [
         { "text": "꾸준히 마시면 당뇨와 고혈압을 예방합니다", "source_id": null },
-        { "text": "항암 효과가 있는 ○○ 추출물 함유", "source_id": null }
+        { "text": "항암 효과가 있는 ○○ 추출물 함유", "source_id": null },
+        { "text": "(일반 차) 당뇨 환자의 혈당 그래프 사진과 함께 소개하는 ○○차", "source_id": "law-food-labeling-decree" }
       ],
       "good_examples": [
         { "text": "(건강기능식품) 혈당 상승 억제에 도움을 줄 수 있음 — 식약처 인정 기능성 문구 그대로 사용", "source_id": null }
       ],
       "exceptions": [
-        { "text": "건강기능식품으로 인정받은 '질병발생 위험감소 기능'(예: 칼슘·비타민D의 골다공증 발생 위험 감소)은 인정받은 문구 범위 안에서 표시할 수 있다. 인정 문구 TODO-확인", "source_id": "notice-mfds-hff-ingredient" },
-        { "text": "질병 정보를 제공하는 문장이라도 제품과 연결하지 않고 객관적 사실만 전달하는 경우는 문맥으로 판단한다", "source_id": null }
+        { "text": "특수의료용도식품에 섭취대상자의 질병명과 '영양조절'을 위한 식품임을 표시·광고하는 경우 (별표 1 제1호가목 단서 1)", "source_id": "law-food-labeling-decree" },
+        { "text": "건강기능식품에 기능성을 인정받은 사항을 표시·광고하는 경우 (별표 1 제1호가목 단서 2)", "source_id": "law-food-labeling-decree" },
+        { "text": "건강기능식품에서, 식약처장이 고시하거나 인정한 원료·성분이 질병의 발생 위험을 감소시키는 데 도움이 된다는 내용의 표시·광고 (별표 1 제1호라목 단서 1)", "source_id": "law-food-labeling-decree" },
+        { "text": "건강기능식품에서 질병정보를 제품의 기능성 표시·광고와 명확하게 구분하고 \"해당 질병정보는 제품과 직접적인 관련이 없습니다\"를 함께 적은 표시·광고 (별표 1 제1호라목 단서 2)", "source_id": "law-food-labeling-decree" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "FOOD-02",
       "category": "의약품으로 오인",
-      "rule": "식품을 의약품처럼 인식하게 하는 표현(약리 작용, 의약품 명칭·용법, 처방 등)을 쓰지 않는다.",
-      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제2호",
-      "source_id": "law-food-labeling-act",
+      "rule": "의약품에만 쓰는 명칭(한약의 처방명 포함)을 쓰거나, 의약품에 포함된다·의약품을 대체할 수 있다·의약품의 효능이나 질병 치료 효과를 높인다는 내용으로 식품을 의약품처럼 인식하게 하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제2호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제2호",
+      "source_id": "law-food-labeling-decree",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["약", "처방", "복용", "투여", "약효", "천연 약", "명약", "한약", "특효"],
+      "patterns": ["약", "처방", "복용", "투여", "약효", "천연 약", "명약", "한약", "특효", "약 대신", "대체", "함께 먹으면"],
       "bad_examples": [
         { "text": "먹는 천연 소화제", "source_id": null },
-        { "text": "하루 3회 식후 복용하세요", "source_id": null }
+        { "text": "하루 3회 식후 복용하세요", "source_id": null },
+        { "text": "약 대신 마시는 혈압 관리 차", "source_id": "law-food-labeling-decree" },
+        { "text": "감기약과 함께 먹으면 회복이 빨라집니다", "source_id": "law-food-labeling-decree" }
       ],
       "good_examples": [
         { "text": "하루 1회, 1포를 물과 함께 섭취하세요", "source_id": null }
@@ -44,14 +49,14 @@
       "exceptions": [
         { "text": "'약과', '약밥'처럼 '약'이 들어간 일반 식품명, 전통 식품명은 의약품 오인으로 보지 않는다", "source_id": null }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "FOOD-03",
       "category": "일반식품을 건강기능식품으로 오인",
-      "rule": "건강기능식품이 아닌 일반식품을 건강기능식품처럼 인식하게 하는 기능성 표현(체지방 감소, 면역력 강화, 디톡스 등)을 쓰지 않는다.",
-      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제3호",
-      "source_id": "law-food-labeling-act",
+      "rule": "건강기능식품이 아닌 식품을 「건강기능식품에 관한 법률」 제3조제2호에 따른 기능성(예: 체지방 감소, 면역력 강화)이 있는 것처럼 표현하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제3호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제3호",
+      "source_id": "law-food-labeling-decree",
       "source_type": "law",
       "risk": "high",
       "patterns": ["다이어트", "체지방", "살 빠", "면역력", "디톡스", "해독", "혈액순환", "피로 회복", "기능성", "건강기능"],
@@ -63,30 +68,34 @@
         { "text": "(일반 차 제품) 식사와 함께 즐기기 좋은 저칼로리 보리차", "source_id": null }
       ],
       "exceptions": [
-        { "text": "일반식품 기능성 표시 제도에 따라 건강기능식품 기능성 원료를 기준량 이상 넣은 일반식품은, '본 제품은 건강기능식품이 아닙니다' 같은 주의 문구와 함께 해당 원료의 인정 기능성을 표시할 수 있다. 제도 근거·문구 TODO-확인", "source_id": "notice-mfds-food-unfair-ad" },
+        { "text": "「건강기능식품에 관한 법률」 제14조에 따른 건강기능식품 기준·규격에서 정한 영양성분의 기능과 함량을 나타내는 표시·광고 (별표 1 제3호가목)", "source_id": "law-food-labeling-decree" },
+        { "text": "제품에 함유된 영양성분이나 원재료가 신체조직과 기능의 증진에 도움을 줄 수 있다는 내용으로서 식약처장이 고시하는 내용의 표시·광고 (별표 1 제3호나목)", "source_id": "law-food-labeling-decree" },
+        { "text": "특수영양식품·특수의료용도식품으로 임산부·수유부·노약자, 질병 후 회복 중인 사람 또는 환자의 영양보급 등에 도움을 준다는 표시·광고 (별표 1 제3호다목)", "source_id": "law-food-labeling-decree" },
+        { "text": "발육기·성장기·임신수유기·갱년기 등에 있는 사람의 영양보급을 목적으로 개발된 제품이라는 표시·광고 (별표 1 제3호라목)", "source_id": "law-food-labeling-decree" },
         { "text": "건강기능식품으로 인정받은 제품이 인정받은 기능성 범위 안에서 쓰는 표현", "source_id": "notice-mfds-hff-ingredient" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "FOOD-04",
       "category": "건강기능식품 인정 범위를 넘는 기능성 표현",
-      "rule": "건강기능식품은 식약처가 인정한 기능성 문구 범위 안에서만 표현하고, 효과를 단정하거나 부풀리지 않는다.",
-      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제4호 / 건강기능식품 기능성 원료 및 기준·규격 인정에 관한 규정",
-      "source_id": "notice-mfds-hff-ingredient",
-      "source_type": "notice",
+      "rule": "건강기능식품은 식약처가 인정한 기능성만 표현하고, 인정 문구의 일부를 삭제·변경해(예: '도움을 줄 수 있음'을 빼고 단정) 기능이나 효과를 오인하게 하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제4호·제5호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제4호나목·제5호아목·자목 / 건강기능식품 기능성 원료 및 기준·규격 인정에 관한 규정",
+      "source_id": "law-food-labeling-decree",
+      "source_type": "law",
       "risk": "high",
       "patterns": ["확실한", "탁월한", "놀라운 효과", "단기간", "효과 보장", "만에"],
       "bad_examples": [
-        { "text": "2주 만에 체지방 5kg 감소 보장", "source_id": null }
+        { "text": "2주 만에 체지방 5kg 감소 보장", "source_id": null },
+        { "text": "체지방을 감소시킵니다 (인정 문구의 '도움을 줄 수 있음'을 삭제)", "source_id": "law-food-labeling-decree" }
       ],
       "good_examples": [
-        { "text": "체지방 감소에 도움을 줄 수 있음 (가르시니아캄보지아 추출물 인정 기능성 예시. 정확한 인정 문구 TODO-확인)", "source_id": null }
+        { "text": "인정받은 기능성 문구를 줄이거나 바꾸지 않고 그대로 표시 (예: '○○에 도움을 줄 수 있음')", "source_id": "law-food-labeling-decree" }
       ],
       "exceptions": [
         { "text": "인정 기능성 문구를 그대로 쓰면서 섭취량·섭취 시 주의사항을 함께 표시한 경우", "source_id": "notice-mfds-hff-ingredient" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "FOOD-05",
@@ -133,14 +142,15 @@
     {
       "id": "FOOD-07",
       "category": "원재료 효능을 제품 효능처럼 표현",
-      "rule": "원재료나 성분의 일반적인 효능을 그 원재료를 넣은 제품 자체의 효능인 것처럼 표현하지 않는다.",
-      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제4호·제5호 / 식품등의 부당한 표시 또는 광고의 내용 기준",
-      "source_id": "notice-mfds-food-unfair-ad",
-      "source_type": "notice",
+      "rule": "원재료·성분(가축의 사료나 물에 첨가한 성분 포함)의 효능·효과를 해당 제품의 효능·효과로 오인하게 하거나, 원재료·성분을 소개하면서 신체의 기능·작용·효과·효능을 표현하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제4호·제5호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제4호라목·제5호나목",
+      "source_id": "law-food-labeling-decree",
+      "source_type": "law",
       "risk": "medium",
       "patterns": ["함유", "성분이", "효능", "풍부한", "들어있어"],
       "bad_examples": [
-        { "text": "면역력에 좋은 홍삼이 들어 있어 이 젤리 하나로 면역 관리 끝", "source_id": null }
+        { "text": "면역력에 좋은 홍삼이 들어 있어 이 젤리 하나로 면역 관리 끝", "source_id": null },
+        { "text": "(달걀) 사료에 넣은 ○○ 성분 덕분에 이 달걀이 면역력을 높여 줍니다", "source_id": "law-food-labeling-decree" }
       ],
       "good_examples": [
         { "text": "국산 6년근 홍삼 농축액 5% 함유", "source_id": null }
@@ -148,7 +158,7 @@
       "exceptions": [
         { "text": "원재료의 함량·원산지 등 사실 정보만 밝히고 효능을 연결하지 않은 표현", "source_id": null }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "FOOD-08",
@@ -173,10 +183,10 @@
     {
       "id": "FOOD-09",
       "category": "무첨가·무(無) 강조 표시",
-      "rule": "'무첨가', '무○○' 표시는 사실이어야 하며, 원래 그 식품에 쓸 수 없는 물질을 넣지 않았다고 강조해 다른 제품보다 우수한 것처럼 표현하지 않는다.",
-      "legal_basis": "식품등의 부당한 표시 또는 광고의 내용 기준 (세부 항목: TODO-확인)",
-      "source_id": "notice-mfds-food-unfair-ad",
-      "source_type": "notice",
+      "rule": "해당 제품에 사용이 금지된 식품첨가물을 넣지 않았다고 강조하거나, 사용하지 않은 원재료·성분을 강조해 다른 제품과 다르게(우수하게) 인식하게 하지 않는다.",
+      "legal_basis": "식품 등의 표시·광고에 관한 법률 제8조제1항제5호·제7호, 식품 등의 표시·광고에 관한 법률 시행령 제3조제1항 [별표 1] 제5호카목·제7호나목",
+      "source_id": "law-food-labeling-decree",
+      "source_type": "law",
       "risk": "review",
       "patterns": ["무첨가", "무색소", "무방부제", "무MSG", "Free", "프리", "zero"],
       "bad_examples": [
@@ -186,7 +196,7 @@
         { "text": "합성착색료를 사용하지 않았습니다 (해당 식품 유형에 사용 가능한 물질이며 실제 미사용)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "해당 식품 유형에 사용이 허용된 물질을 실제로 쓰지 않았고 그 사실을 객관적으로 표시한 경우", "source_id": null }
+        { "text": "식약처장이 소비자의 판단에 도움을 주기 위해 표시·광고할 필요가 있다고 인정하여 고시한 원재료·성분을 사용하지 않았다는 표시·광고 (별표 1 제7호나목 단서). 고시 목록 TODO-확인", "source_id": "law-food-labeling-decree" }
       ],
       "checked_at": "TODO-확인"
     }
