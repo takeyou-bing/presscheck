@@ -65,6 +65,22 @@ export const SourceSchema = z.object({
 
 export const SourcesFileSchema = z.array(SourceSchema);
 
+/** 시행 예정 규제(data/upcoming.json). 현행 기준표에는 넣지 않고 따로 알린다. */
+export const UpcomingItemSchema = z.object({
+  id: z.string().min(1),
+  industry: IndustrySchema,
+  title: z.string().min(1),
+  effective_date: z.iso.date(),
+  legal_basis: z.string().min(1),
+  source_id: z.string().min(1),
+  summary: z.string().min(1),
+  /** 시행되면 다시 봐야 할 기준 항목 id */
+  affects: z.array(z.string()),
+  checked_at: CheckedDateSchema,
+});
+
+export const UpcomingFileSchema = z.array(UpcomingItemSchema);
+
 export type SourceType = z.infer<typeof SourceTypeSchema>;
 export type Risk = z.infer<typeof RiskSchema>;
 export type Industry = z.infer<typeof IndustrySchema>;
@@ -72,3 +88,4 @@ export type Example = z.infer<typeof ExampleSchema>;
 export type CriterionItem = z.infer<typeof CriterionItemSchema>;
 export type CriteriaFile = z.infer<typeof CriteriaFileSchema>;
 export type Source = z.infer<typeof SourceSchema>;
+export type UpcomingItem = z.infer<typeof UpcomingItemSchema>;

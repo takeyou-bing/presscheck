@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "id": "UP-MED-2026-12",
+    "industry": "medical",
+    "title": "의료광고 사전 심의 대상에 비대면진료 중개매체 추가",
+    "effective_date": "2026-12-24",
+    "legal_basis": "의료법 제57조제1항제4호의2 (법률 제21111호 개정 부분)",
+    "source_id": "law-medical-service-act",
+    "summary": "비대면진료 중개매체를 이용한 의료광고도 자율심의기구의 사전 심의 대상이 된다.",
+    "affects": [
+      "MED-08"
+    ],
+    "checked_at": "2026-12-03"
+  },
+  {
+    "id": "UP-COS-2027-11",
+    "industry": "cosmetics",
+    "title": "화장품 표시·광고 실증에 관한 규정 개정",
+    "effective_date": "2027-11-11",
+    "legal_basis": "화장품 표시·광고 실증에 관한 규정 (식약처 고시 제2026-76호) 부칙 제1조·제2조",
+    "source_id": "notice-mfds-cosmetics-substantiation",
+    "summary": "개정 고시는 시행 후 기능성화장품으로 심사(변경 포함)를 받거나 보고서를 제출하는 품목부터 적용된다.",
+    "affects": [
+      "COS-07"
+    ],
+    "checked_at": "2026-12-03"
+  }
+]

@@ -5,8 +5,8 @@
     "type": "law",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/법령/표시ㆍ광고의공정화에관한법률",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-food-labeling-act",
@@ -99,15 +99,6 @@
     "last_checked": "2026-12-03"
   },
   {
-    "source_id": "notice-ftc-comparative-ad",
-    "name": "비교표시·광고에 관한 심사지침 (공정거래위원회)",
-    "type": "notice",
-    "watch": "api",
-    "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
-  },
-  {
     "source_id": "notice-ftc-endorsement",
     "name": "추천·보증 등에 관한 표시·광고 심사지침 (공정거래위원회)",
     "type": "notice",
@@ -158,8 +149,8 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/건강기능식품기능성원료및기준ㆍ규격인정에관한규정",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "notice-mfds-cosmetics-substantiation",
@@ -167,8 +158,8 @@
     "type": "notice",
     "watch": "api",
     "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
+    "url": "https://www.law.go.kr/행정규칙/화장품표시·광고실증에관한규정",
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "guideline-mfds-cosmetics-ad",

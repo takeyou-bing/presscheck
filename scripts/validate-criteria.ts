@@ -3,6 +3,7 @@
  * - data/criteria/*.json 과 data/sources.json 스키마 검사
  * - 기준 id 중복 검사 (모든 파일 통틀어)
  * - source_id 연결 검사 (항목·예시·예외), 항목 source_type과 출처 type 일치 검사
+ * - data/upcoming.json 스키마·source_id·affects(기준 id) 연결 검사
  * - 남은 "TODO-확인" 개수 출력
  * 오류가 있으면 exit code 1. TODO는 오류가 아니라 보고만 한다.
  */
@@ -12,6 +13,7 @@ import type { ZodError } from "zod";
 import {
   CriteriaFileSchema,
   SourcesFileSchema,
+  UpcomingFileSchema,
   TODO_MARK,
   type CriteriaFile,
   type Source,
@@ -20,6 +22,7 @@ import {
 const ROOT = path.resolve(__dirname, "..");
 const CRITERIA_DIR = path.join(ROOT, "data", "criteria");
 const SOURCES_PATH = path.join(ROOT, "data", "sources.json");
+const UPCOMING_PATH = path.join(ROOT, "data", "upcoming.json");
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -130,14 +133,36 @@ for (const file of files) {
   }
 }
 
+// ---------- data/upcoming.json ----------
+const upcomingRaw = readJson(UPCOMING_PATH);
+let upcomingCount = 0;
+if (upcomingRaw !== undefined) {
+  const parsed = UpcomingFileSchema.safeParse(upcomingRaw);
+  if (!parsed.success) formatZod("data/upcoming.json", parsed.error);
+  else {
+    upcomingCount = parsed.data.length;
+    const upIds = new Set<string>();
+    for (const up of parsed.data) {
+      const where = `data/upcoming.json ${up.id}`;
+      if (upIds.has(up.id)) errors.push(`${where}: id 중복`);
+      upIds.add(up.id);
+      if (!sources.has(up.source_id)) errors.push(`${where}: source_id "${up.source_id}"가 sources.json에 없습니다`);
+      else usedSources.add(up.source_id);
+      for (const target of up.affects) {
+        if (!seenIds.has(target)) errors.push(`${where}: affects의 "${target}"가 기준표에 없습니다`);
+      }
+    }
+  }
+}
+
 for (const id of sources.keys()) {
-  if (!usedSources.has(id)) warnings.push(`data/sources.json: ${id}는 어떤 기준 항목에서도 쓰이지 않습니다`);
+  if (!usedSources.has(id)) warnings.push(`data/sources.json: ${id}는 기준 항목이나 시행 예정 규제에서 쓰이지 않습니다`);
 }
 
 // ---------- 출력 ----------
 console.log("\n[기준표]");
 for (const s of summary) console.log(`  ${s.file.padEnd(28)} ${s.industry.padEnd(10)} 항목 ${s.count}개`);
-console.log(`  합계 ${summary.reduce((a, s) => a + s.count, 0)}개, 출처 ${sources.size}개`);
+console.log(`  합계 ${summary.reduce((a, s) => a + s.count, 0)}개, 출처 ${sources.size}개, 시행 예정 규제 ${upcomingCount}개`);
 
 console.log(`\n[남은 ${TODO_MARK}]`);
 let todoTotal = 0;
