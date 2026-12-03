@@ -7,7 +7,7 @@
       "id": "COS-01",
       "category": "의약품으로 오인 (질병 진단·치료·예방)",
       "rule": "화장품이 질병을 진단·치료·경감·처치·예방하는 것처럼 표현하지 않는다.",
-      "legal_basis": "화장품법 제13조 (세부 항·호: TODO-확인)",
+      "legal_basis": "화장품법 제13조제1항제1호, 화장품법 시행규칙 [별표 5] 제2호가목",
       "source_id": "law-cosmetics-act",
       "source_type": "law",
       "risk": "high",
@@ -21,17 +21,17 @@
         { "text": "건조한 피부에 보습을 주는 크림", "source_id": null }
       ],
       "exceptions": [
-        { "text": "기능성화장품으로 심사(보고)받은 경우 '탈모 증상의 완화에 도움을 줌', '여드름성 피부를 완화하는 데 도움을 줌', '아토피성 피부로 인한 건조함 등을 완화하는 데 도움을 줌' 등 심사받은 효능 문구 범위 안에서 표현할 수 있다. 정확한 문구와 대상 제품류 TODO-확인", "source_id": "guideline-mfds-cosmetics-ad" }
+        { "text": "기능성화장품으로 심사·보고된 제품은 화장품법 시행규칙 제2조의 범위(제8호 탈모 증상의 완화, 제9호 여드름성 피부 완화(인체세정용 제품류로 한정), 제10호 피부장벽 기능 회복으로 가려움 등 개선 등) 안에서 심사받은 효능·효과를 표현할 수 있다", "source_id": "law-cosmetics-rule" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-02",
       "category": "인체 구조·기능 변화 표현",
       "rule": "피부·모발의 생리 구조나 기능에 영향을 주는 것처럼(세포·유전자 수준의 변화, 재생, 지방 분해 등) 표현하지 않는다.",
-      "legal_basis": "화장품법 제13조 (세부 항·호: TODO-확인) / 화장품법 시행규칙 별표 (세부 항목: TODO-확인)",
-      "source_id": "guideline-mfds-cosmetics-ad",
-      "source_type": "guideline",
+      "legal_basis": "화장품법 제2조제1호, 제13조제1항제1호·제5호, 화장품법 시행규칙 [별표 5] 제2호가목·자목",
+      "source_id": "law-cosmetics-rule",
+      "source_type": "law",
       "risk": "high",
       "patterns": ["재생", "세포", "줄기세포", "DNA", "유전자", "콜라겐 생성", "지방 분해", "셀룰라이트", "혈액순환", "독소", "디톡스", "리프팅 효과"],
       "bad_examples": [
@@ -50,12 +50,12 @@
     {
       "id": "COS-03",
       "category": "기능성화장품이 아닌데 기능성으로 오인",
-      "rule": "기능성화장품으로 심사·보고하지 않은 제품에 미백·주름 개선·자외선 차단 등 기능성 효능을 표현하지 않는다. 기능성화장품도 심사받은 효능 범위를 넘지 않는다.",
-      "legal_basis": "화장품법 제13조 (세부 항·호: TODO-확인)",
+      "rule": "기능성화장품으로 심사·보고하지 않은 제품에 미백·주름 개선·자외선 차단 등 기능성 효능을 표현하지 않는다. 기능성화장품도 안전성·유효성 심사결과와 다른 내용으로 표현하지 않는다.",
+      "legal_basis": "화장품법 제2조제2호, 제13조제1항제2호, 화장품법 시행규칙 제2조, 화장품법 시행규칙 [별표 5] 제2호나목",
       "source_id": "law-cosmetics-act",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["미백", "화이트닝", "주름 개선", "주름 완화", "자외선 차단", "SPF", "브라이트닝", "기미", "주근깨"],
+      "patterns": ["미백", "화이트닝", "주름 개선", "주름 완화", "자외선 차단", "SPF", "브라이트닝", "기미", "주근깨", "튼살", "제모", "염모", "탈모", "피부장벽"],
       "bad_examples": [
         { "text": "(기능성 심사를 받지 않은 일반 크림) 기미를 없애는 미백 크림", "source_id": null }
       ],
@@ -70,12 +70,12 @@
     },
     {
       "id": "COS-04",
-      "category": "천연·유기농 화장품 표시",
-      "rule": "식약처 기준에 맞지 않는 제품을 천연화장품·유기농화장품으로 인식하게 표현하지 않는다.",
-      "legal_basis": "화장품법 제13조 (세부 항·호: TODO-확인) / 천연화장품 및 유기농화장품의 기준에 관한 규정",
-      "source_id": "notice-mfds-natural-organic",
-      "source_type": "notice",
-      "risk": "medium",
+      "category": "천연·유기농 등 원료·제조 관련 오인 표현",
+      "rule": "'천연', '유기농' 같은 원료·제조 관련 표현은 사실이어야 하고, 일부가 사실이라도 전체적으로 소비자가 잘못 인식하게 하지 않는다. 폐지된 인증제도의 인증(유효기간이 지난 인증 포함)을 받은 것처럼 표현하지 않는다.",
+      "legal_basis": "화장품법 제13조제1항제5호, 화장품법 시행규칙 [별표 5] 제2호아목 / 화장품법 부칙(법률 제20767호, 2025. 1. 31.) 제2조 (천연·유기농화장품 인증제도 폐지)",
+      "source_id": "law-cosmetics-rule",
+      "source_type": "law",
+      "risk": "review",
       "patterns": ["천연", "유기농", "오가닉", "내추럴", "자연 유래", "100% 자연"],
       "bad_examples": [
         { "text": "(인증·기준 미충족 제품) 100% 천연 유기농 화장품", "source_id": null }
@@ -84,36 +84,38 @@
         { "text": "(인증받은 제품) 유기농화장품 인증 제품 — 인증 기관명 표기", "source_id": null }
       ],
       "exceptions": [
-        { "text": "원료 하나에 대해 사실대로 '유기농 ○○ 추출물 함유'처럼 표시하는 경우의 허용 범위 TODO-확인", "source_id": "notice-mfds-natural-organic" }
+        { "text": "종전 규정에 따라 받은 천연화장품·유기농화장품 인증은 인증서의 인증 유효기간까지 유효하다 (법률 제20767호 부칙 제2조제2항)", "source_id": "law-cosmetics-act" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-05",
       "category": "의사·약사·의료기관 등의 추천·보증",
-      "rule": "의사·치과의사·한의사·약사·의료기관 등이 제품을 지정·공인·추천·사용하고 있다는 내용으로 표현하지 않는다.",
-      "legal_basis": "화장품법 시행규칙 별표 (화장품 표시·광고의 범위 및 준수사항, 세부 항목: TODO-확인)",
+      "rule": "의사·치과의사·한의사·약사·의료기관 또는 그 밖의 의·약 분야 전문가가 제품을 지정·공인·추천·지도·연구·개발 또는 사용하고 있다는 내용이나 이를 암시하는 표현을 쓰지 않는다. AI로 생성한 가상의 전문가를 이용한 경우도 같다.",
+      "legal_basis": "화장품법 제13조제1항제4호, 화장품법 시행규칙 [별표 5] 제2호다목·라목",
       "source_id": "law-cosmetics-rule",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["피부과 전문의", "의사 추천", "약사 추천", "병원 전용", "피부과 추천", "닥터", "의사가 만든"],
+      "patterns": ["피부과 전문의", "의사 추천", "약사 추천", "병원 전용", "피부과 추천", "닥터", "의사가 만든", "공동 개발", "의사가 개발", "연구 개발"],
       "bad_examples": [
         { "text": "피부과 전문의가 추천하는 진정 크림", "source_id": "guideline-mfds-cosmetics-ad" },
-        { "text": "○○피부과 병원에서 쓰는 바로 그 제품", "source_id": null }
+        { "text": "○○피부과 병원에서 쓰는 바로 그 제품", "source_id": null },
+        { "text": "피부과 전문의가 공동 개발한 크림", "source_id": "law-cosmetics-rule" },
+        { "text": "AI로 생성한 피부과 의사 영상이 제품을 추천하는 광고", "source_id": "law-cosmetics-rule" }
       ],
       "good_examples": [
         { "text": "피부 자극 테스트(인체적용시험) 완료 — 시험 기관·기간 표기", "source_id": null }
       ],
       "exceptions": [
-        { "text": "인체적용시험 결과가 관련 학회 발표 등으로 공인된 경우 그 범위에서 문헌을 인용하는 등의 예외 여부 TODO-확인", "source_id": "law-cosmetics-rule" }
+        { "text": "인체 적용시험 결과가 관련 학회 발표 등으로 공인된 경우 그 범위에서 관련 문헌을 인용할 수 있다. 이 경우 문헌의 본래 뜻을 정확히 전달하고 연구자 성명·문헌명·발표연월일을 밝혀야 한다 ([별표 5] 제2호다목 단서)", "source_id": "law-cosmetics-rule" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-06",
       "category": "배타적·절대적 표현",
       "rule": "'최고', '최상' 등 배타성을 띤 절대적 표현을 쓰지 않는다.",
-      "legal_basis": "화장품법 시행규칙 별표 (화장품 표시·광고의 범위 및 준수사항, 세부 항목: TODO-확인)",
+      "legal_basis": "화장품법 시행규칙 [별표 5] 제2호사목",
       "source_id": "law-cosmetics-rule",
       "source_type": "law",
       "risk": "medium",
@@ -124,35 +126,33 @@
       "good_examples": [
         { "text": "48시간 보습 지속 (인체적용시험 결과, 시험 기관·대상 표기)", "source_id": null }
       ],
-      "exceptions": [
-        { "text": "객관적 근거가 있는 판매 순위 등의 표현 허용 여부와 조건은 TODO-확인", "source_id": null }
-      ],
-      "checked_at": "TODO-확인"
+      "exceptions": [],
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-07",
       "category": "실증 없는 효능·수치 표현",
-      "rule": "효능·효과·수치를 표현할 때는 인체적용시험 등 실증 자료가 있어야 하며, 시험 조건을 함께 밝힌다.",
-      "legal_basis": "화장품법 제14조 (세부 항: TODO-확인) / 화장품 표시·광고 실증에 관한 규정",
-      "source_id": "notice-mfds-cosmetics-substantiation",
-      "source_type": "notice",
+      "rule": "표시·광고 중 사실과 관련한 사항은 실증할 수 있어야 한다. 실증자료는 인체 적용시험·인체 외 시험 또는 같은 수준 이상의 조사자료로서 과학적·객관적인 방법이어야 한다.",
+      "legal_basis": "화장품법 제14조제1항, 화장품법 시행규칙 제23조제1항·제2항",
+      "source_id": "law-cosmetics-rule",
+      "source_type": "law",
       "risk": "review",
       "patterns": ["시간 지속", "% 개선", "% 증가", "임상", "인체적용시험", "피부과 테스트", "효과 입증", "무자극", "저자극"],
       "bad_examples": [
-        { "text": "피부 탄력 200% 개선 (시험 조건 미기재)", "source_id": null },
+        { "text": "피부 탄력 200% 개선 (실증자료 없음)", "source_id": null },
         { "text": "피부 자극 0%", "source_id": null }
       ],
       "good_examples": [
         { "text": "성인 여성 30명 대상 4주 사용 후 피부 수분량 25% 증가 (○○시험기관, 2026년)", "source_id": null }
       ],
       "exceptions": [],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-08",
       "category": "다른 제품 비방·부당 비교",
       "rule": "경쟁 상품과 비교하는 표현은 객관적 근거가 있는 경우로 한정하고, 다른 제품을 비방하거나 비방한다고 의심되는 표현을 쓰지 않는다.",
-      "legal_basis": "화장품법 시행규칙 별표 (화장품 표시·광고의 범위 및 준수사항, 세부 항목: TODO-확인)",
+      "legal_basis": "화장품법 시행규칙 [별표 5] 제2호사목·타목",
       "source_id": "law-cosmetics-rule",
       "source_type": "law",
       "risk": "medium",
@@ -164,9 +164,9 @@
         { "text": "자사 기존 제품 대비 보습 지속 시간 2시간 증가 (동일 조건 인체적용시험)", "source_id": null }
       ],
       "exceptions": [
-        { "text": "비교 대상·기준을 밝히고 객관적으로 실증한 자사 제품 간 비교", "source_id": null }
+        { "text": "비교 대상·기준을 밝히고 객관적으로 실증한 자사 제품 간 비교", "source_id": "law-cosmetics-rule" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     }
   ]
 }

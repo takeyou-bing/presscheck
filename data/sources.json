@@ -42,7 +42,7 @@
     "watch": "api",
     "law_id": "",
     "url": "https://www.law.go.kr/법령/화장품법",
-    "last_checked": "TODO-확인"
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-cosmetics-rule",
@@ -51,7 +51,7 @@
     "watch": "api",
     "law_id": "",
     "url": "https://www.law.go.kr/법령/화장품법시행규칙",
-    "last_checked": "TODO-확인"
+    "last_checked": "2026-12-03"
   },
   {
     "source_id": "law-medical-service-act",
@@ -146,15 +146,6 @@
   {
     "source_id": "notice-mfds-cosmetics-substantiation",
     "name": "화장품 표시·광고 실증에 관한 규정 (식품의약품안전처 고시)",
-    "type": "notice",
-    "watch": "api",
-    "law_id": "",
-    "url": "TODO-확인",
-    "last_checked": "TODO-확인"
-  },
-  {
-    "source_id": "notice-mfds-natural-organic",
-    "name": "천연화장품 및 유기농화장품의 기준에 관한 규정 (식품의약품안전처 고시)",
     "type": "notice",
     "watch": "api",
     "law_id": "",
