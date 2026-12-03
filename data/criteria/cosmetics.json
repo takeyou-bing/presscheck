@@ -33,19 +33,21 @@
       "source_id": "law-cosmetics-rule",
       "source_type": "law",
       "risk": "high",
-      "patterns": ["재생", "세포", "줄기세포", "DNA", "유전자", "콜라겐 생성", "지방 분해", "셀룰라이트", "혈액순환", "독소", "디톡스", "리프팅 효과"],
+      "patterns": ["재생", "세포", "줄기세포", "DNA", "유전자", "콜라겐 생성", "지방 분해", "셀룰라이트", "혈액순환", "독소", "디톡스", "리프팅 효과", "stem cell", "배양액", "엑소좀"],
       "bad_examples": [
         { "text": "피부 세포를 재생시키는 앰플", "source_id": "guideline-mfds-cosmetics-ad" },
         { "text": "바르기만 해도 지방이 분해되는 슬리밍 젤", "source_id": "guideline-mfds-cosmetics-ad" },
-        { "text": "피부 속 독소를 배출하는 디톡스 마스크", "source_id": "guideline-mfds-cosmetics-ad" }
+        { "text": "피부 속 독소를 배출하는 디톡스 마스크", "source_id": "guideline-mfds-cosmetics-ad" },
+        { "text": "줄기세포 화장품", "source_id": "guideline-mfds-cosmetics-ad" },
+        { "text": "○억 세포 함유", "source_id": "guideline-mfds-cosmetics-ad" }
       ],
       "good_examples": [
         { "text": "피부 결을 매끄럽게 가꿔 주는 앰플", "source_id": null }
       ],
       "exceptions": [
-        { "text": "원료 자체의 성질을 설명하는 경우(예: '줄기세포 배양액 함유'처럼 원료명만 표기)와 효능 표현의 경계는 가이드라인 기준으로 TODO-확인", "source_id": "guideline-mfds-cosmetics-ad" }
+        { "text": "식물 등 인체 외에서 유래한 줄기세포 원료 표현은 제외한다. 인체 유래 원료는 「화장품 안전기준 등에 관한 규정」 [별표 3]에 맞는 원료를 쓴 경우에만 불특정인의 '인체 세포·조직 배양액'으로 표현할 수 있다 (화장품 표시·광고 관리 지침 [별표 1])", "source_id": "guideline-mfds-cosmetics-ad" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-03",
@@ -57,16 +59,17 @@
       "risk": "high",
       "patterns": ["미백", "화이트닝", "주름 개선", "주름 완화", "자외선 차단", "SPF", "브라이트닝", "기미", "주근깨", "튼살", "제모", "염모", "탈모", "피부장벽"],
       "bad_examples": [
-        { "text": "(기능성 심사를 받지 않은 일반 크림) 기미를 없애는 미백 크림", "source_id": null }
+        { "text": "(기능성 심사를 받지 않은 일반 크림) 기미를 없애는 미백 크림", "source_id": null },
+        { "text": "(기능성화장품 심사·보고를 하지 않은 제품) 식약처 미백 고시 성분 ○○ 함유", "source_id": "guideline-mfds-cosmetics-ad" }
       ],
       "good_examples": [
         { "text": "(미백 기능성화장품) 피부의 미백에 도움을 줍니다", "source_id": null }
       ],
       "exceptions": [
         { "text": "기능성화장품으로 심사·보고받은 제품이 심사받은 효능·효과 문구 범위 안에서 쓰는 표현", "source_id": "guideline-mfds-cosmetics-ad" },
-        { "text": "'메이크업으로 피부를 화사하게 표현' 등 물리적으로 가려 주는 색조 효과 표현의 허용 범위 TODO-확인", "source_id": "guideline-mfds-cosmetics-ad" }
+        { "text": "색조 화장용 제품류 등이 '가려준다', '연출한다'는 의미로 표현하는 경우는 금지 표현에서 제외한다 (화장품 표시·광고 관리 지침 [별표 1] 비고)", "source_id": "guideline-mfds-cosmetics-ad" }
       ],
-      "checked_at": "TODO-확인"
+      "checked_at": "2026-12-03"
     },
     {
       "id": "COS-04",
