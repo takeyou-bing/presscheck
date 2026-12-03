@@ -10,7 +10,8 @@
     "test": "tsx --test \"lib/**/*.test.ts\"",
     "validate": "tsx scripts/validate-criteria.ts",
     "todo": "tsx scripts/list-todos.ts",
-    "review:sample": "tsx --conditions=react-server scripts/review-sample.ts"
+    "review:sample": "tsx --conditions=react-server scripts/review-sample.ts",
+    "eval": "tsx --conditions=react-server scripts/eval.ts"
   },
   "dependencies": {
     "next": "16.4.6",

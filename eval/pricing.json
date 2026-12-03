@@ -1,0 +1,11 @@
+{
+  "note": "npm run eval의 건당 비용 계산용 토큰 단가. OpenAI 공식 가격표에서 확인한 값을 직접 넣는다. null이면 비용을 계산하지 않는다.",
+  "source_url": "",
+  "checked_at": "",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "models": {
+    "gpt-6.2-sol": { "input": null, "cached_input": null, "output": null },
+    "gpt-6.1-terra": { "input": null, "cached_input": null, "output": null }
+  }
+}

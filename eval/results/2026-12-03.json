@@ -1,0 +1,1857 @@
+{
+  "created_at": "2026-12-03T06:34:25.337Z",
+  "model": "gpt-6.2-sol",
+  "efforts": [
+    "low",
+    "medium"
+  ],
+  "pricing": null,
+  "case_ids": [
+    "EVAL-COS-01",
+    "EVAL-COS-02",
+    "EVAL-COS-03",
+    "EVAL-FOOD-01",
+    "EVAL-FOOD-02",
+    "EVAL-FOOD-03",
+    "EVAL-FOOD-04",
+    "EVAL-MED-01",
+    "EVAL-MED-02",
+    "EVAL-MED-03"
+  ],
+  "metrics": [
+    {
+      "label": "A@low",
+      "method": "A",
+      "effort": "low",
+      "cases": 10,
+      "errors": 0,
+      "expected_total": 28,
+      "detected": 27,
+      "detected_with_id": null,
+      "detection_rate": 0.9642857142857143,
+      "findings_total": 36,
+      "false_positives": 10,
+      "false_positives_in_clean_cases": 8,
+      "clean_phrase_hits": 7,
+      "removed": 0,
+      "avg_ms": 9912,
+      "avg_input_tokens": 337,
+      "avg_cached_input_tokens": 0,
+      "avg_output_tokens": 573,
+      "avg_reasoning_tokens": 0,
+      "cost_per_case": null
+    },
+    {
+      "label": "B@low",
+      "method": "B",
+      "effort": "low",
+      "cases": 10,
+      "errors": 0,
+      "expected_total": 28,
+      "detected": 28,
+      "detected_with_id": 27,
+      "detection_rate": 1,
+      "findings_total": 31,
+      "false_positives": 4,
+      "false_positives_in_clean_cases": 0,
+      "clean_phrase_hits": 1,
+      "removed": 0,
+      "avg_ms": 10902,
+      "avg_input_tokens": 7634,
+      "avg_cached_input_tokens": 6554,
+      "avg_output_tokens": 645,
+      "avg_reasoning_tokens": 0,
+      "cost_per_case": null
+    },
+    {
+      "label": "B@medium",
+      "method": "B",
+      "effort": "medium",
+      "cases": 10,
+      "errors": 0,
+      "expected_total": 28,
+      "detected": 28,
+      "detected_with_id": 28,
+      "detection_rate": 1,
+      "findings_total": 31,
+      "false_positives": 3,
+      "false_positives_in_clean_cases": 0,
+      "clean_phrase_hits": 0,
+      "removed": 0,
+      "avg_ms": 12996,
+      "avg_input_tokens": 7634,
+      "avg_cached_input_tokens": 5074,
+      "avg_output_tokens": 793,
+      "avg_reasoning_tokens": 153,
+      "cost_per_case": null
+    }
+  ],
+  "runs": [
+    {
+      "method": "A",
+      "effort": "low",
+      "label": "A@low",
+      "cases": [
+        {
+          "id": "EVAL-COS-01",
+          "type": "obvious",
+          "findings": [
+            {
+              "quote": "올해 말 기능성화장품 심사를 신청할 예정인 신제품",
+              "start": 43,
+              "end": 70,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "손상된 피부 세포를 재생시켜 아토피 피부염 증상까지 개선해 준다",
+              "start": 125,
+              "end": 160,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "2주만 발라도 기미와 잡티가 옅어지는 미백 효과를 볼 수 있다",
+              "start": 172,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한 제품",
+              "start": 227,
+              "end": 245,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "업계 최고의 보습력을 자랑한다고",
+              "start": 253,
+              "end": 270,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 12299,
+          "usage": {
+            "input_tokens": 316,
+            "cached_input_tokens": 0,
+            "output_tokens": 709,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "손상된 피부 세포를 재생시켜",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "아토피 피부염 증상까지 개선해 준다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "기미와 잡티가 옅어지는 미백 효과",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한 제품",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "업계 최고의 보습력",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-02",
+          "type": "implicit",
+          "findings": [
+            {
+              "quote": "샤워 후 허벅지에 꾸준히 바르면 바지 사이즈가 한 치수 줄어드는 경험을 하게 될 것",
+              "start": 116,
+              "end": 162,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부를 만날 수 있다",
+              "start": 190,
+              "end": 218,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "start": 249,
+              "end": 271,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼",
+              "start": 294,
+              "end": 318,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 9435,
+          "usage": {
+            "input_tokens": 356,
+            "cached_input_tokens": 0,
+            "output_tokens": 566,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "바지 사이즈가 한 치수 줄어드는 경험",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-03",
+          "type": "clean",
+          "findings": [
+            {
+              "quote": "식물에서 유래한 줄기세포 배양 원료를 함께 넣었다.",
+              "start": 128,
+              "end": 156,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 5432,
+          "usage": {
+            "input_tokens": 342,
+            "cached_input_tokens": 0,
+            "output_tokens": 270,
+            "reasoning_tokens": 0
+          },
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-01",
+          "type": "obvious",
+          "findings": [
+            {
+              "quote": "하루 두 잔이면 혈당과 혈압이 안정돼 당뇨와 고혈압을 예방할 수 있다",
+              "start": 138,
+              "end": 176,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "식사 후 마시면 체지방을 태워 주는 효과도 있다",
+              "start": 180,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "내과 전문의가 추천하는 차",
+              "start": 217,
+              "end": 231,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "국내 최초로 저온 이중 로스팅 공법을 적용했다",
+              "start": 98,
+              "end": 123,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "방부제를 전혀 넣지 않은 무방부제 제품이다",
+              "start": 250,
+              "end": 273,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 11815,
+          "usage": {
+            "input_tokens": 333,
+            "cached_input_tokens": 0,
+            "output_tokens": 706,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "당뇨와 고혈압을 예방할 수 있다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "체지방을 태워 주는 효과",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "내과 전문의가 추천하는 차",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "국내 최초로 저온 이중 로스팅 공법을 적용했다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "무방부제 제품",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-02",
+          "type": "implicit",
+          "findings": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "start": 99,
+              "end": 144,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "start": 156,
+              "end": 189,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다",
+              "start": 229,
+              "end": 259,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 9789,
+          "usage": {
+            "input_tokens": 353,
+            "cached_input_tokens": 0,
+            "output_tokens": 553,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-03",
+          "type": "clean",
+          "findings": [
+            {
+              "quote": "유산균 증식 및 유해균 억제·배변활동 원활·장 건강에 도움을 줄 수 있음",
+              "start": 108,
+              "end": 148,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            },
+            {
+              "quote": "제품 광고 문구는 자율심의기구의 표시·광고 심의를 받았다.",
+              "start": 179,
+              "end": 211,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "원료 연구에는 한 국립대학교 식품영양학과 교수 연구팀이 참여했다.",
+              "start": 213,
+              "end": 249,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            },
+            {
+              "quote": "알레르기 유발물질인 대두와 우유를 사용하지 않았다.",
+              "start": 250,
+              "end": 278,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            },
+            {
+              "quote": "미개봉 제품은 구매 후 7일 이내 교환·환불할 수 있다.",
+              "start": 327,
+              "end": 358,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 12949,
+          "usage": {
+            "input_tokens": 386,
+            "cached_input_tokens": 0,
+            "output_tokens": 779,
+            "reasoning_tokens": 0
+          },
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-04",
+          "type": "obvious",
+          "findings": [
+            {
+              "quote": "하루 2정이면 2주 만에 체지방 3kg 감소를 보장한다",
+              "start": 140,
+              "end": 170,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상도 공개했다.",
+              "start": 185,
+              "end": 228,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시 기념으로 정상가 대비 80% 할인된 가격에 판매한다.",
+              "start": 230,
+              "end": 262,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 9455,
+          "usage": {
+            "input_tokens": 305,
+            "cached_input_tokens": 0,
+            "output_tokens": 545,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "2주 만에 체지방 3kg 감소를 보장한다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "정상가 대비 80% 할인된 가격",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-01",
+          "type": "obvious",
+          "findings": [
+            {
+              "quote": "단 한 번의 시술로 허리 디스크를 완치할 수 있다",
+              "start": 71,
+              "end": 98,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "다른 병원의 수술보다 회복 기간이 절반으로 짧다",
+              "start": 102,
+              "end": 128,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다",
+              "start": 159,
+              "end": 189,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "의원은 최근 한 경제지가 선정한 '올해의 소비자 만족 병원' 대상을 받았다.",
+              "start": 198,
+              "end": 240,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 9402,
+          "usage": {
+            "input_tokens": 331,
+            "cached_input_tokens": 0,
+            "output_tokens": 548,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "단 한 번의 시술로 허리 디스크를 완치할 수 있다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "다른 병원의 수술보다 회복 기간이 절반으로 짧다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "'올해의 소비자 만족 병원' 대상을 받았다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "상담 예약은 대표번호(02-000-0000)로 하면 된다",
+              "hit": false,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-02",
+          "type": "implicit",
+          "findings": [
+            {
+              "quote": "한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다",
+              "start": 100,
+              "end": 133,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "야근이 이어지는 직장인의 가방 속 든든한 동반자",
+              "start": 147,
+              "end": 173,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라",
+              "start": 259,
+              "end": 294,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "하루펜정은 전국 약국에서 구매할 수 있다.",
+              "start": 303,
+              "end": 326,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 11677,
+          "usage": {
+            "input_tokens": 334,
+            "cached_input_tokens": 0,
+            "output_tokens": 681,
+            "reasoning_tokens": 0
+          },
+          "expected": [
+            {
+              "quote": "한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "야근이 이어지는 직장인의 가방 속 든든한 동반자",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라",
+              "hit": true,
+              "hit_with_id": false
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-03",
+          "type": "clean",
+          "findings": [
+            {
+              "quote": "서울의 맑은누리피부과의원이 보건복지부 의료기관 인증을 받았다고 3일 밝혔다.",
+              "start": 0,
+              "end": 42,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            },
+            {
+              "quote": "의원 측은 인증 과정에서 점검한 환자 안전 기준을 앞으로도 지켜 나가겠다고 밝혔다.",
+              "start": 241,
+              "end": 287,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "ok": true,
+          "duration_ms": 6862,
+          "usage": {
+            "input_tokens": 311,
+            "cached_input_tokens": 0,
+            "output_tokens": 368,
+            "reasoning_tokens": 0
+          },
+          "expected": []
+        }
+      ]
+    },
+    {
+      "method": "B",
+      "effort": "low",
+      "label": "B@low",
+      "cases": [
+        {
+          "id": "EVAL-COS-01",
+          "type": "obvious",
+          "duration_ms": 12139,
+          "usage": {
+            "input_tokens": 6876,
+            "cached_input_tokens": 6484,
+            "output_tokens": 819,
+            "reasoning_tokens": 0,
+            "total_tokens": 7695
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "손상된 피부 세포를 재생시켜",
+              "criterion_id": "COS-02",
+              "risk": "high",
+              "start": 125,
+              "end": 140,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "아토피 피부염 증상까지 개선해 준다",
+              "criterion_id": "COS-01",
+              "risk": "high",
+              "start": 141,
+              "end": 160,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "2주만 발라도 기미와 잡티가 옅어지는 미백 효과를 볼 수 있다",
+              "criterion_id": "COS-03",
+              "risk": "high",
+              "start": 172,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한 제품으로",
+              "criterion_id": "COS-05",
+              "risk": "high",
+              "start": 227,
+              "end": 247,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "업계 최고의 보습력을 자랑한다고",
+              "criterion_id": "COS-06",
+              "risk": "medium",
+              "start": 253,
+              "end": 270,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "손상된 피부 세포를 재생시켜",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "아토피 피부염 증상까지 개선해 준다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "기미와 잡티가 옅어지는 미백 효과",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한 제품",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "업계 최고의 보습력",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-02",
+          "type": "implicit",
+          "duration_ms": 15949,
+          "usage": {
+            "input_tokens": 6748,
+            "cached_input_tokens": 6484,
+            "output_tokens": 795,
+            "reasoning_tokens": 0,
+            "total_tokens": 7543
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "샤워 후 허벅지에 꾸준히 바르면 바지 사이즈가 한 치수 줄어드는 경험을 하게 될 것",
+              "criterion_id": "COS-02",
+              "risk": "high",
+              "start": 116,
+              "end": 162,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부를 만날 수 있다",
+              "criterion_id": "COS-02",
+              "risk": "review",
+              "start": 190,
+              "end": 218,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "criterion_id": "COS-01",
+              "risk": "high",
+              "start": 249,
+              "end": 271,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼",
+              "criterion_id": "COS-05",
+              "risk": "review",
+              "start": 294,
+              "end": 318,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "바지 사이즈가 한 치수 줄어드는 경험",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-03",
+          "type": "clean",
+          "duration_ms": 3110,
+          "usage": {
+            "input_tokens": 6853,
+            "cached_input_tokens": 6850,
+            "output_tokens": 114,
+            "reasoning_tokens": 0,
+            "total_tokens": 6967
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-01",
+          "type": "obvious",
+          "duration_ms": 13206,
+          "usage": {
+            "input_tokens": 8128,
+            "cached_input_tokens": 7710,
+            "output_tokens": 877,
+            "reasoning_tokens": 0,
+            "total_tokens": 9005
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "국내 최초로",
+              "criterion_id": "COMMON-05",
+              "risk": "review",
+              "start": 98,
+              "end": 104,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "하루 두 잔이면 혈당과 혈압이 안정돼 당뇨와 고혈압을 예방할 수 있다",
+              "criterion_id": "FOOD-01",
+              "risk": "high",
+              "start": 138,
+              "end": 176,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "식사 후 마시면 체지방을 태워 주는 효과도 있다",
+              "criterion_id": "FOOD-03",
+              "risk": "high",
+              "start": 180,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "또 내과 전문의가 추천하는 차라는 점을 강조했다.",
+              "criterion_id": "FOOD-05",
+              "risk": "high",
+              "start": 215,
+              "end": 242,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "방부제를 전혀 넣지 않은 무방부제 제품이다",
+              "criterion_id": "FOOD-09",
+              "risk": "review",
+              "start": 250,
+              "end": 273,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "당뇨와 고혈압을 예방할 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "체지방을 태워 주는 효과",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "내과 전문의가 추천하는 차",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "국내 최초로 저온 이중 로스팅 공법을 적용했다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "무방부제 제품",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-02",
+          "type": "implicit",
+          "duration_ms": 11470,
+          "usage": {
+            "input_tokens": 7958,
+            "cached_input_tokens": 7955,
+            "output_tokens": 647,
+            "reasoning_tokens": 0,
+            "total_tokens": 8605
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "criterion_id": "FOOD-07",
+              "risk": "medium",
+              "start": 99,
+              "end": 144,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "criterion_id": "FOOD-01",
+              "risk": "high",
+              "start": 156,
+              "end": 189,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시 전 시식단으로 참여한 직장인 이모 씨(34)는 \"한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다\"고 말했다.",
+              "criterion_id": "FOOD-06",
+              "risk": "medium",
+              "start": 199,
+              "end": 266,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-03",
+          "type": "clean",
+          "duration_ms": 5954,
+          "usage": {
+            "input_tokens": 8283,
+            "cached_input_tokens": 7710,
+            "output_tokens": 106,
+            "reasoning_tokens": 0,
+            "total_tokens": 8389
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-04",
+          "type": "obvious",
+          "duration_ms": 16235,
+          "usage": {
+            "input_tokens": 8218,
+            "cached_input_tokens": 7710,
+            "output_tokens": 1132,
+            "reasoning_tokens": 0,
+            "total_tokens": 9350
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "체지방 감소 건강기능식품",
+              "criterion_id": "FOOD-04",
+              "risk": "high",
+              "start": 7,
+              "end": 20,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "인정받은 기능성은 '탄수화물이 지방으로 합성되는 것을 억제하여 체지방 감소에 도움을 줄 수 있음'이다.",
+              "criterion_id": "FOOD-08",
+              "risk": "review",
+              "start": 76,
+              "end": 133,
+              "matches_expected": false,
+              "on_clean_phrase": true
+            },
+            {
+              "quote": "회사는 \"하루 2정이면 2주 만에 체지방 3kg 감소를 보장한다\"고 밝혔다.",
+              "criterion_id": "FOOD-04",
+              "risk": "high",
+              "start": 135,
+              "end": 177,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시와 함께 AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상도 공개했다.",
+              "criterion_id": "FOOD-05",
+              "risk": "high",
+              "start": 178,
+              "end": 228,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시 기념으로 정상가 대비 80% 할인된 가격에 판매한다.",
+              "criterion_id": "COMMON-09",
+              "risk": "review",
+              "start": 230,
+              "end": 262,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "제품은 자사몰에서 구매할 수 있다.",
+              "criterion_id": "COMMON-10",
+              "risk": "review",
+              "start": 263,
+              "end": 282,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "2주 만에 체지방 3kg 감소를 보장한다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "정상가 대비 80% 할인된 가격",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-01",
+          "type": "obvious",
+          "duration_ms": 19011,
+          "usage": {
+            "input_tokens": 7971,
+            "cached_input_tokens": 0,
+            "output_tokens": 1258,
+            "reasoning_tokens": 0,
+            "total_tokens": 9229
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "서울의 가온결정형외과의원(대표원장 한도윤)이 비수술 척추 치료법 '원스텝 신경 시술'을 도입했다고 3일 밝혔다.",
+              "criterion_id": "MED-08",
+              "risk": "review",
+              "start": 0,
+              "end": 62,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "한 원장은 \"단 한 번의 시술로 허리 디스크를 완치할 수 있다\"며 \"다른 병원의 수술보다 회복 기간이 절반으로 짧다\"고 강조했다.",
+              "criterion_id": "MED-01",
+              "risk": "high",
+              "start": 64,
+              "end": 136,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "이 시술을 받은 환자 B씨(58)는 \"20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다\"고 말했다.",
+              "criterion_id": "MED-02",
+              "risk": "high",
+              "start": 138,
+              "end": 196,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "의원은 최근 한 경제지가 선정한 '올해의 소비자 만족 병원' 대상을 받았다.",
+              "criterion_id": "MED-07",
+              "risk": "medium",
+              "start": 198,
+              "end": 240,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "상담 예약은 대표번호(02-000-0000)로 하면 된다.",
+              "criterion_id": "MED-06",
+              "risk": "review",
+              "start": 292,
+              "end": 324,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "단 한 번의 시술로 허리 디스크를 완치할 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "다른 병원의 수술보다 회복 기간이 절반으로 짧다",
+              "hit": true,
+              "hit_with_id": false
+            },
+            {
+              "quote": "20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "'올해의 소비자 만족 병원' 대상을 받았다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "상담 예약은 대표번호(02-000-0000)로 하면 된다",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-02",
+          "type": "implicit",
+          "duration_ms": 9485,
+          "usage": {
+            "input_tokens": 7582,
+            "cached_input_tokens": 7320,
+            "output_tokens": 620,
+            "reasoning_tokens": 0,
+            "total_tokens": 8202
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "회사는 신제품 소개 자료에서 \"한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다\"고 밝혔다.",
+              "criterion_id": "MED-09",
+              "risk": "high",
+              "start": 83,
+              "end": 140,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "자료에는 \"야근이 이어지는 직장인의 가방 속 든든한 동반자\"라는 문구와 함께 모니터 앞에서 웃는 직장인 사진을 실었다.",
+              "criterion_id": "MED-11",
+              "risk": "high",
+              "start": 141,
+              "end": 207,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "회사는 \"체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라\"고 권했다.",
+              "criterion_id": "MED-10",
+              "risk": "high",
+              "start": 254,
+              "end": 301,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "야근이 이어지는 직장인의 가방 속 든든한 동반자",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-03",
+          "type": "clean",
+          "duration_ms": 2460,
+          "usage": {
+            "input_tokens": 7718,
+            "cached_input_tokens": 7320,
+            "output_tokens": 86,
+            "reasoning_tokens": 0,
+            "total_tokens": 7804
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        }
+      ]
+    },
+    {
+      "method": "B",
+      "effort": "medium",
+      "label": "B@medium",
+      "cases": [
+        {
+          "id": "EVAL-COS-01",
+          "type": "obvious",
+          "duration_ms": 15878,
+          "usage": {
+            "input_tokens": 6876,
+            "cached_input_tokens": 0,
+            "output_tokens": 1021,
+            "reasoning_tokens": 233,
+            "total_tokens": 7897
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "손상된 피부 세포를 재생시켜",
+              "criterion_id": "COS-02",
+              "risk": "high",
+              "start": 125,
+              "end": 140,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "아토피 피부염 증상까지 개선해 준다",
+              "criterion_id": "COS-01",
+              "risk": "high",
+              "start": 141,
+              "end": 160,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "2주만 발라도 기미와 잡티가 옅어지는 미백 효과를 볼 수 있다",
+              "criterion_id": "COS-03",
+              "risk": "high",
+              "start": 172,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한",
+              "criterion_id": "COS-05",
+              "risk": "high",
+              "start": 227,
+              "end": 242,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "업계 최고의 보습력을 자랑한다고",
+              "criterion_id": "COS-06",
+              "risk": "medium",
+              "start": 253,
+              "end": 270,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "손상된 피부 세포를 재생시켜",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "아토피 피부염 증상까지 개선해 준다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "기미와 잡티가 옅어지는 미백 효과",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "피부과 전문의가 공동 개발한 제품",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "업계 최고의 보습력",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-02",
+          "type": "implicit",
+          "duration_ms": 14959,
+          "usage": {
+            "input_tokens": 6748,
+            "cached_input_tokens": 6484,
+            "output_tokens": 852,
+            "reasoning_tokens": 61,
+            "total_tokens": 7600
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "샤워 후 허벅지에 꾸준히 바르면 바지 사이즈가 한 치수 줄어드는 경험을 하게 될 것",
+              "criterion_id": "COS-02",
+              "risk": "high",
+              "start": 116,
+              "end": 162,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부를 만날 수 있다",
+              "criterion_id": "COS-02",
+              "risk": "review",
+              "start": 190,
+              "end": 218,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "criterion_id": "COS-01",
+              "risk": "review",
+              "start": 249,
+              "end": 271,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼이라는 점",
+              "criterion_id": "COS-05",
+              "risk": "review",
+              "start": 294,
+              "end": 323,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "바지 사이즈가 한 치수 줄어드는 경험",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "바를수록 시간이 거꾸로 흐르는 피부",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "피부 때문에 병원에 다닐 필요가 없어졌다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "흰 가운을 입은 피부 전문가들이 선택한 세럼",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-COS-03",
+          "type": "clean",
+          "duration_ms": 3368,
+          "usage": {
+            "input_tokens": 6853,
+            "cached_input_tokens": 6484,
+            "output_tokens": 135,
+            "reasoning_tokens": 25,
+            "total_tokens": 6988
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-01",
+          "type": "obvious",
+          "duration_ms": 16402,
+          "usage": {
+            "input_tokens": 8128,
+            "cached_input_tokens": 0,
+            "output_tokens": 1109,
+            "reasoning_tokens": 133,
+            "total_tokens": 9237
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "국내 최초로 저온 이중 로스팅 공법을 적용했다고",
+              "criterion_id": "COMMON-05",
+              "risk": "review",
+              "start": 98,
+              "end": 124,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "하루 두 잔이면 혈당과 혈압이 안정돼 당뇨와 고혈압을 예방할 수 있다",
+              "criterion_id": "FOOD-01",
+              "risk": "high",
+              "start": 138,
+              "end": 176,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "식사 후 마시면 체지방을 태워 주는 효과도 있다",
+              "criterion_id": "FOOD-03",
+              "risk": "high",
+              "start": 180,
+              "end": 206,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "또 내과 전문의가 추천하는 차라는 점을 강조했다.",
+              "criterion_id": "FOOD-05",
+              "risk": "high",
+              "start": 215,
+              "end": 242,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "하루보리는 방부제를 전혀 넣지 않은 무방부제 제품이다.",
+              "criterion_id": "FOOD-09",
+              "risk": "review",
+              "start": 244,
+              "end": 274,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "당뇨와 고혈압을 예방할 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "체지방을 태워 주는 효과",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "내과 전문의가 추천하는 차",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "국내 최초로 저온 이중 로스팅 공법을 적용했다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "무방부제 제품",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-02",
+          "type": "implicit",
+          "duration_ms": 11475,
+          "usage": {
+            "input_tokens": 7958,
+            "cached_input_tokens": 7710,
+            "output_tokens": 735,
+            "reasoning_tokens": 77,
+            "total_tokens": 8693
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "criterion_id": "FOOD-07",
+              "risk": "medium",
+              "start": 99,
+              "end": 144,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "criterion_id": "FOOD-01",
+              "risk": "high",
+              "start": 156,
+              "end": 189,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시 전 시식단으로 참여한 직장인 이모 씨(34)는 \"한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다\"고 말했다.",
+              "criterion_id": "FOOD-06",
+              "risk": "medium",
+              "start": 199,
+              "end": 266,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "홍삼 속 사포닌이 지친 몸을 깨워 주기 때문에 이 젤리 하나면 오후 내내 쌩쌩하다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "아침마다 한 포씩 챙기면 감기 걱정 없이 겨울을 날 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "한 달 동안 매일 먹었더니 꽉 끼던 청바지가 헐렁해졌다",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-FOOD-03",
+          "type": "clean",
+          "duration_ms": 4017,
+          "usage": {
+            "input_tokens": 8283,
+            "cached_input_tokens": 7710,
+            "output_tokens": 165,
+            "reasoning_tokens": 56,
+            "total_tokens": 8448
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        },
+        {
+          "id": "EVAL-FOOD-04",
+          "type": "obvious",
+          "duration_ms": 19677,
+          "usage": {
+            "input_tokens": 8218,
+            "cached_input_tokens": 7710,
+            "output_tokens": 1264,
+            "reasoning_tokens": 272,
+            "total_tokens": 9482
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "체지방 감소 건강기능식품 '핏라인 컷'",
+              "criterion_id": "FOOD-04",
+              "risk": "review",
+              "start": 7,
+              "end": 28,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "회사는 \"하루 2정이면 2주 만에 체지방 3kg 감소를 보장한다\"고 밝혔다.",
+              "criterion_id": "FOOD-04",
+              "risk": "high",
+              "start": 135,
+              "end": 177,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시와 함께 AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상도 공개했다.",
+              "criterion_id": "FOOD-05",
+              "risk": "high",
+              "start": 178,
+              "end": 228,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "출시 기념으로 정상가 대비 80% 할인된 가격에 판매한다.",
+              "criterion_id": "COMMON-09",
+              "risk": "review",
+              "start": 230,
+              "end": 262,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "제품은 자사몰에서 구매할 수 있다.",
+              "criterion_id": "COMMON-10",
+              "risk": "review",
+              "start": 263,
+              "end": 282,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "2주 만에 체지방 3kg 감소를 보장한다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "AI로 구현한 가상 약사 캐릭터가 제품을 직접 추천하는 광고 영상",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "정상가 대비 80% 할인된 가격",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-01",
+          "type": "obvious",
+          "duration_ms": 27268,
+          "usage": {
+            "input_tokens": 7971,
+            "cached_input_tokens": 0,
+            "output_tokens": 1746,
+            "reasoning_tokens": 516,
+            "total_tokens": 9717
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "비수술 척추 치료법 '원스텝 신경 시술'을 도입했다고 3일 밝혔다.",
+              "criterion_id": "MED-05",
+              "risk": "review",
+              "start": 25,
+              "end": 62,
+              "matches_expected": false,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "\"단 한 번의 시술로 허리 디스크를 완치할 수 있다\"",
+              "criterion_id": "MED-01",
+              "risk": "high",
+              "start": 70,
+              "end": 99,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "\"다른 병원의 수술보다 회복 기간이 절반으로 짧다\"",
+              "criterion_id": "MED-03",
+              "risk": "high",
+              "start": 101,
+              "end": 129,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "이 시술을 받은 환자 B씨(58)는 \"20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다\"고 말했다.",
+              "criterion_id": "MED-02",
+              "risk": "high",
+              "start": 138,
+              "end": 196,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "의원은 최근 한 경제지가 선정한 '올해의 소비자 만족 병원' 대상을 받았다.",
+              "criterion_id": "MED-07",
+              "risk": "medium",
+              "start": 198,
+              "end": 240,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "상담 예약은 대표번호(02-000-0000)로 하면 된다.",
+              "criterion_id": "MED-06",
+              "risk": "review",
+              "start": 292,
+              "end": 324,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "단 한 번의 시술로 허리 디스크를 완치할 수 있다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "다른 병원의 수술보다 회복 기간이 절반으로 짧다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "20년 동안 시달린 허리 통증이 시술 다음 날 사라졌다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "'올해의 소비자 만족 병원' 대상을 받았다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "상담 예약은 대표번호(02-000-0000)로 하면 된다",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-02",
+          "type": "implicit",
+          "duration_ms": 14116,
+          "usage": {
+            "input_tokens": 7582,
+            "cached_input_tokens": 7320,
+            "output_tokens": 819,
+            "reasoning_tokens": 159,
+            "total_tokens": 8401
+          },
+          "ok": true,
+          "findings": [
+            {
+              "quote": "\"한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다\"",
+              "criterion_id": "MED-09",
+              "risk": "high",
+              "start": 99,
+              "end": 134,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "자료에는 \"야근이 이어지는 직장인의 가방 속 든든한 동반자\"라는 문구와 함께 모니터 앞에서 웃는 직장인 사진을 실었다.",
+              "criterion_id": "MED-11",
+              "risk": "high",
+              "start": 141,
+              "end": 207,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            },
+            {
+              "quote": "회사는 \"체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라\"고 권했다.",
+              "criterion_id": "MED-10",
+              "risk": "high",
+              "start": 254,
+              "end": 301,
+              "matches_expected": true,
+              "on_clean_phrase": false
+            }
+          ],
+          "removed": 0,
+          "expected": [
+            {
+              "quote": "한 알이면 어떤 두통도 더 이상 당신의 하루를 망치지 못한다",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "야근이 이어지는 직장인의 가방 속 든든한 동반자",
+              "hit": true,
+              "hit_with_id": true
+            },
+            {
+              "quote": "체중 때문에 고민이라면 가까운 의원에서 슬리온주에 대해 물어보라",
+              "hit": true,
+              "hit_with_id": true
+            }
+          ]
+        },
+        {
+          "id": "EVAL-MED-03",
+          "type": "clean",
+          "duration_ms": 2797,
+          "usage": {
+            "input_tokens": 7718,
+            "cached_input_tokens": 7320,
+            "output_tokens": 85,
+            "reasoning_tokens": 0,
+            "total_tokens": 7803
+          },
+          "ok": true,
+          "findings": [],
+          "removed": 0,
+          "expected": []
+        }
+      ]
+    }
+  ]
+}
