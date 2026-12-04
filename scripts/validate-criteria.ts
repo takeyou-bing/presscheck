@@ -4,7 +4,7 @@
  * - 기준 id 중복 검사 (모든 파일 통틀어)
  * - source_id 연결 검사 (항목·예시·예외), 항목 source_type과 출처 type 일치 검사
  * - data/upcoming.json 스키마·source_id·affects(기준 id) 연결 검사
- * - eval/cases/*.json 정답지 검사 (기준 id 존재·업종 일치, 인용·clean_phrases가 본문에 그대로 있는지)
+ * - eval/cases/*.json 평가셋과 data/examples/*.json 화면 예시의 정답지 검사 (기준 id 존재·업종 일치, 인용·clean_phrases가 본문에 그대로 있는지)
  * - 남은 "TODO-확인" 개수 출력
  * 오류가 있으면 exit code 1. TODO는 오류가 아니라 보고만 한다.
  */
@@ -19,13 +19,14 @@ import {
   type CriteriaFile,
   type Source,
 } from "../lib/criteria";
-import { EvalCaseSchema } from "../lib/eval-cases";
+import { EvalCaseSchema, ExampleCaseSchema } from "../lib/eval-cases";
 
 const ROOT = path.resolve(__dirname, "..");
 const CRITERIA_DIR = path.join(ROOT, "data", "criteria");
 const SOURCES_PATH = path.join(ROOT, "data", "sources.json");
 const UPCOMING_PATH = path.join(ROOT, "data", "upcoming.json");
 const EVAL_DIR = path.join(ROOT, "eval", "cases");
+const EXAMPLE_DIR = path.join(ROOT, "data", "examples");
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -161,27 +162,30 @@ if (upcomingRaw !== undefined) {
   }
 }
 
-// ---------- eval/cases/*.json ----------
-const evalSummary = { total: 0, byType: new Map<string, number>(), expected: 0, clean: 0 };
-if (existsSync(EVAL_DIR)) {
-  const evalIds = new Set<string>();
-  for (const file of readdirSync(EVAL_DIR).filter((f) => f.endsWith(".json")).sort()) {
-    const rel = `eval/cases/${file}`;
-    const raw = readJson(path.join(EVAL_DIR, file));
+// ---------- eval/cases/*.json, data/examples/*.json ----------
+type CaseSummary = { total: number; byType: Map<string, number>; expected: number; clean: number };
+
+function checkCases(dir: string, relDir: string, schema: typeof EvalCaseSchema | typeof ExampleCaseSchema): CaseSummary {
+  const sum: CaseSummary = { total: 0, byType: new Map<string, number>(), expected: 0, clean: 0 };
+  if (!existsSync(dir)) return sum;
+  const ids = new Set<string>();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
+    const rel = `${relDir}/${file}`;
+    const raw = readJson(path.join(dir, file));
     if (raw === undefined) continue;
-    const parsed = EvalCaseSchema.safeParse(raw);
+    const parsed = schema.safeParse(raw);
     if (!parsed.success) {
       formatZod(rel, parsed.error);
       continue;
     }
     const c = parsed.data;
     const where = `${rel} ${c.id}`;
-    if (evalIds.has(c.id)) errors.push(`${where}: id 중복`);
-    evalIds.add(c.id);
-    evalSummary.total++;
-    evalSummary.byType.set(c.type, (evalSummary.byType.get(c.type) ?? 0) + 1);
-    evalSummary.expected += c.expected.length;
-    evalSummary.clean += c.clean_phrases.length;
+    if (ids.has(c.id)) errors.push(`${where}: id 중복`);
+    ids.add(c.id);
+    sum.total++;
+    sum.byType.set(c.type, (sum.byType.get(c.type) ?? 0) + 1);
+    sum.expected += c.expected.length;
+    sum.clean += c.clean_phrases.length;
 
     if (c.type === "clean" && c.expected.length > 0) errors.push(`${where}: clean 자료인데 expected가 있습니다`);
     if (c.type !== "clean" && c.expected.length === 0) errors.push(`${where}: ${c.type} 자료인데 expected가 비어 있습니다`);
@@ -212,7 +216,11 @@ if (existsSync(EVAL_DIR)) {
       }
     });
   }
+  return sum;
 }
+
+const evalSummary = checkCases(EVAL_DIR, "eval/cases", EvalCaseSchema);
+const exampleSummary = checkCases(EXAMPLE_DIR, "data/examples", ExampleCaseSchema);
 
 for (const id of sources.keys()) {
   if (!usedSources.has(id)) warnings.push(`data/sources.json: ${id}는 기준 항목이나 시행 예정 규제에서 쓰이지 않습니다`);
@@ -227,6 +235,11 @@ if (evalSummary.total) {
   const types = [...evalSummary.byType.entries()].map(([k, v]) => `${k} ${v}`).join(", ");
   console.log(
     `\n[평가셋] eval/cases ${evalSummary.total}건 (${types}), 정답 구절 ${evalSummary.expected}개, clean_phrases ${evalSummary.clean}개`,
+  );
+}
+if (exampleSummary.total) {
+  console.log(
+    `[화면 예시] data/examples ${exampleSummary.total}건, 정답 구절 ${exampleSummary.expected}개, clean_phrases ${exampleSummary.clean}개`,
   );
 }
 

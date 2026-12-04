@@ -176,7 +176,7 @@ export function ReviewApp({ pageData }: { pageData: PageData }) {
             )}
             {loading ? "검수 중…" : "검수하기"}
           </button>
-          {loading && <p className="text-sm text-slate-500">보통 10~20초 걸립니다.</p>}
+          {loading && <p className="text-sm text-slate-500">글 길이에 따라 20~30초 걸릴 수 있습니다.</p>}
         </div>
       </form>
 

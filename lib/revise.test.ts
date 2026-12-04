@@ -65,6 +65,21 @@ describe("reviseText", () => {
     assert.equal(reviseText(t, [del("가 문단.")]).revised_text, "나 문단.\n\n다 문단.\n\n라 문단.");
   });
 
+  test("이어진 문장을 연달아 지워도 공백·빈 줄이 남지 않는다", () => {
+    const t = "가 문장. 나 문장. 다 문장.\n\n라 문장. 마 문장.\n\n바 문장. 사 문장.\n\n아 문장.";
+    const del = (p: string) => ({ start: t.indexOf(p), end: t.indexOf(p) + p.length, suggestion: "" });
+    // 문단 끝의 두 문장
+    assert.equal(
+      reviseText(t, [del("나 문장."), del("다 문장.")]).revised_text,
+      "가 문장.\n\n라 문장. 마 문장.\n\n바 문장. 사 문장.\n\n아 문장.",
+    );
+    // 문단을 이루는 두 문장을 모두 지우면 문단째 빠진다
+    assert.equal(
+      reviseText(t, [del("바 문장."), del("사 문장.")]).revised_text,
+      "가 문장. 나 문장. 다 문장.\n\n라 문장. 마 문장.\n\n아 문장.",
+    );
+  });
+
   test("수정안 끝의 공백이 원문 공백과 겹치면 하나만 남긴다", () => {
     const t = '회사 측은 "효과가 있다"며 "살이 빠진다"고 설명했다.';
     const a = '회사 측은 "효과가 있다"며';

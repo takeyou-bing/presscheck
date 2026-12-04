@@ -78,10 +78,11 @@ export function reviseText(text: string, replacements: Replacement[]): ReviseRes
       held.unshift({ id: r.id, reason: hold });
       continue;
     }
-    // 원문 기준으로 넓히되, 이미 바꾼 범위(limit)는 넘지 않는다
+    // 삭제 범위는 지금까지 고친 글(out) 기준으로 넓힌다. 뒤쪽 문장이 이미 지워졌으면
+    // 그 결과까지 보고 공백·빈 줄을 정리해야 연속 삭제에서도 공백이 남지 않는다. (넓히는 범위는 공백뿐)
     const isDeletion = r.suggestion.trim() === "";
-    const span = isDeletion ? widenDeletion(text, r.start, r.end) : r;
-    const end = Math.min(span.end, limit);
+    const span = isDeletion ? widenDeletion(out, r.start, r.end) : r;
+    const end = span.end;
     // 수정안 앞뒤 공백이 원문의 공백(또는 줄 시작·끝)과 겹치면 수정안 쪽 공백을 뺀다
     let suggestion = isDeletion ? "" : r.suggestion;
     if (suggestion) {

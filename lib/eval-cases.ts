@@ -29,5 +29,10 @@ export const EvalCaseSchema = z.object({
   note: z.string(),
 });
 
+/** 화면 '예시 불러오기'용 가상 보도자료(data/examples/*.json). 평가셋과 같은 형식이라 같은 검사를 받는다. */
+export const ExampleCaseSchema = EvalCaseSchema.extend({
+  id: z.string().regex(/^EXAMPLE-[A-Z]+-\d{2}$/, "id 형식은 EXAMPLE-업종-00 (예: EXAMPLE-FOOD-01)"),
+});
+
 export type EvalCase = z.infer<typeof EvalCaseSchema>;
 export type ExpectedFinding = z.infer<typeof ExpectedFindingSchema>;
