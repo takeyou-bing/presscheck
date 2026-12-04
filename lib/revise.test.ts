@@ -38,6 +38,29 @@ describe("reviseText", () => {
     assert.equal(r.skipped, 3);
   });
 
+  test("수정안이 비어 있으면(삭제) 공백이 겹쳐 남지 않는다", () => {
+    const t = "첫 문장이다. 지울 문장이다. 끝 문장이다.\n둘째 줄. 줄 끝 문장이다.\n셋째 줄.";
+    const del = (phrase: string) => {
+      const s = t.indexOf(phrase);
+      return { start: s, end: s + phrase.length, suggestion: "" };
+    };
+    // 문장 사이: 뒤따르는 공백을 함께 지움
+    assert.equal(reviseText(t, [del("지울 문장이다.")]).revised_text, t.replace("지울 문장이다. ", ""));
+    // 줄 끝: 앞쪽 공백을 함께 지움
+    assert.equal(reviseText(t, [del("줄 끝 문장이다.")]).revised_text, t.replace(" 줄 끝 문장이다.", ""));
+    // 줄 처음: 뒤 공백을 지워 줄이 공백으로 시작하지 않음
+    assert.equal(reviseText(t, [del("둘째 줄.")]).revised_text, t.replace("둘째 줄. ", ""));
+    // 연속 삭제도 겹침 없이 처리
+    const r = reviseText(t, [del("지울 문장이다."), del("끝 문장이다.\n")]);
+    assert.equal(r.applied, 2);
+    assert.equal(r.revised_text, "첫 문장이다. 둘째 줄. 줄 끝 문장이다.\n셋째 줄.");
+  });
+
+  test("공백만 있는 수정안도 삭제로 보고, 일반 수정안의 앞뒤 공백은 그대로 둔다", () => {
+    assert.equal(reviseText("가 나 다", [{ start: 2, end: 3, suggestion: "  " }]).revised_text, "가 다");
+    assert.equal(reviseText("가나다", [{ start: 1, end: 2, suggestion: " X " }]).revised_text, "가 X 다");
+  });
+
   test("바꿀 것이 없으면 원문 그대로", () => {
     assert.deepEqual(reviseText(text, []), { revised_text: text, applied: 0, skipped: 0 });
   });

@@ -1,0 +1,353 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import type { ReviewApiResponse } from "@/lib/review-response";
+import { RISK_ORDER, RISK_STYLE, RiskBadge, SourceTypeBadge } from "./ui";
+
+type Finding = ReviewApiResponse["findings"][number];
+
+/** 원문 + 위험 구절 하이라이트. 구절을 누르면 해당 카드로 이동한다. */
+function HighlightedText({
+  text,
+  findings,
+  activeId,
+  onSelect,
+}: {
+  text: string;
+  findings: Finding[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const parts: React.ReactNode[] = [];
+  let pos = 0;
+  for (const f of [...findings].sort((a, b) => a.start - b.start)) {
+    if (f.start < pos) continue; // 사후 검증에서 겹침을 정리하므로 보통 없음
+    if (f.start > pos) parts.push(text.slice(pos, f.start));
+    const s = RISK_STYLE[f.risk];
+    parts.push(
+      <a
+        key={f.id}
+        id={`mark-${f.id}`}
+        href={`#finding-${f.id}`}
+        onClick={(e) => {
+          e.preventDefault();
+          onSelect(f.id);
+        }}
+        className={`rounded-sm px-0.5 underline decoration-2 underline-offset-4 transition-colors box-decoration-clone ${s.mark} ${
+          activeId === f.id ? "outline-2 outline-offset-1 outline-slate-900" : ""
+        }`}
+        title={`${f.id} · ${s.label} · ${f.category}`}
+      >
+        <sup className="mr-0.5 text-[10px] font-bold not-italic no-underline">{f.id}</sup>
+        {text.slice(f.start, f.end)}
+      </a>,
+    );
+    pos = f.end;
+  }
+  if (pos < text.length) parts.push(text.slice(pos));
+  return <div className="whitespace-pre-wrap break-words text-[15px] leading-8 text-slate-800">{parts}</div>;
+}
+
+function FindingCard({
+  f,
+  criteria,
+  active,
+  onShowInText,
+}: {
+  f: Finding;
+  criteria: ReviewApiResponse["criteria"]["items"];
+  active: boolean;
+  onShowInText: (id: string) => void;
+}) {
+  const item = criteria.find((c) => c.id === f.criterion_id);
+  const isDeletion = f.suggestion.trim() === "";
+  return (
+    <article
+      id={`finding-${f.id}`}
+      tabIndex={-1}
+      className={`scroll-mt-24 rounded-lg border border-l-4 border-slate-200 bg-white p-4 shadow-sm outline-none transition-shadow ${
+        RISK_STYLE[f.risk].border
+      } ${active ? "ring-2 ring-slate-900" : ""}`}
+    >
+      <header className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-slate-500">{f.id}</span>
+        <RiskBadge risk={f.risk} />
+        <h3 className="text-sm font-semibold text-slate-900">{f.category}</h3>
+        <span className="text-xs text-slate-500">{f.criterion_id}</span>
+      </header>
+
+      <blockquote className="mt-3 rounded bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        “{f.quote}”
+        <button
+          type="button"
+          onClick={() => onShowInText(f.id)}
+          className="ml-2 whitespace-nowrap text-xs font-medium text-blue-700 hover:underline"
+        >
+          원문에서 보기
+        </button>
+      </blockquote>
+
+      <dl className="mt-3 grid gap-3 text-sm">
+        <div>
+          <dt className="text-xs font-semibold text-slate-500">이유</dt>
+          <dd className="mt-0.5 text-slate-800">{f.reason}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-slate-500">근거</dt>
+          <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-slate-800">
+            <SourceTypeBadge type={f.source_type} />
+            <span>{f.legal_basis}</span>
+          </dd>
+          {item?.source_name && (
+            <dd className="mt-1 text-xs text-slate-500">
+              출처:{" "}
+              {item.source_url ? (
+                <a href={item.source_url} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">
+                  {item.source_name}
+                </a>
+              ) : (
+                item.source_name
+              )}
+            </dd>
+          )}
+          {f.related_criterion_ids.length > 0 && (
+            <dd className="mt-1 text-xs text-slate-500">함께 걸린 기준: {f.related_criterion_ids.join(", ")}</dd>
+          )}
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-slate-500">수정안</dt>
+          <dd className="mt-0.5 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
+            {isDeletion ? "이 구절은 삭제를 권장합니다." : f.suggestion}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-slate-500">설명</dt>
+          <dd className="mt-0.5 text-slate-700">{f.explanation}</dd>
+        </div>
+      </dl>
+
+      <footer className="mt-3 text-[11px] text-slate-400">
+        찾은 방법: {f.sources.includes("rule") ? "금지어 검사 + AI 문맥 판단" : "AI 문맥 판단"}
+      </footer>
+    </article>
+  );
+}
+
+function EvidencePanel({ data }: { data: ReviewApiResponse }) {
+  const { evidence, meta, criteria, findings } = data;
+  const dismissed = new Set(evidence.dismissed_candidates.map((c) => `${c.criterion_id}:${c.start}:${c.end}`));
+  const findingAt = (start: number, end: number) => findings.find((f) => start < f.end && f.start < end);
+  const reasonLabel = { unknown_criterion: "기준표에 없는 기준", quote_not_found: "원문에 없는 인용" } as const;
+
+  return (
+    <details className="group rounded-lg border border-slate-200 bg-white">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-slate-800">
+        <span>근거 패널 · 이번 검수가 어떻게 이뤄졌는지</span>
+        <span className="text-xs font-normal text-slate-500 group-open:hidden">펼치기</span>
+        <span className="hidden text-xs font-normal text-slate-500 group-open:inline">접기</span>
+      </summary>
+      <div className="grid gap-6 border-t border-slate-200 px-4 py-4 text-sm">
+        <section>
+          <h4 className="font-semibold text-slate-800">처리 요약</h4>
+          <ul className="mt-2 grid gap-1 text-slate-700 sm:grid-cols-2">
+            <li>처리 시간: {(meta.total_ms / 1000).toFixed(1)}초 (AI {(meta.ai_ms / 1000).toFixed(1)}초)</li>
+            <li>
+              금지어 후보 {evidence.candidates.length}개 → AI가 문제없다고 본 후보 {evidence.dismissed_candidates.length}개
+            </li>
+            <li>AI 지적 {evidence.raw_findings_count}건 → 최종 {findings.length}건</li>
+            <li>
+              사후 검증으로 뺀 항목 {evidence.removed_count}건
+              {evidence.removed.length > 0 &&
+                ` (${evidence.removed.map((r) => `${r.criterion_id}: ${reasonLabel[r.reason]}`).join(", ")})`}
+            </li>
+            <li>같은 위치라 합친 지적 {evidence.merged_count}건</li>
+            <li>
+              수정본 반영 {evidence.revise.applied}곳
+              {evidence.revise.skipped > 0 && `, 건너뜀 ${evidence.revise.skipped}곳`}
+            </li>
+            <li className="text-slate-500 sm:col-span-2">
+              모델 {meta.model} · 추론 강도 {meta.effort ?? "기본"}
+              {meta.usage &&
+                ` · 입력 ${meta.usage.input_tokens.toLocaleString()} 토큰(캐시 ${meta.usage.cached_input_tokens.toLocaleString()}) · 출력 ${meta.usage.output_tokens.toLocaleString()} 토큰`}
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h4 className="font-semibold text-slate-800">금지어 후보와 AI 판단</h4>
+          {evidence.candidates.length === 0 ? (
+            <p className="mt-2 text-slate-500">금지어 검사에서 걸린 표현이 없습니다. 지적은 모두 AI 문맥 판단입니다.</p>
+          ) : (
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full min-w-[28rem] text-left text-xs">
+                <thead className="text-slate-500">
+                  <tr className="border-b border-slate-200">
+                    <th className="py-1.5 pr-3 font-medium">기준</th>
+                    <th className="py-1.5 pr-3 font-medium">걸린 표현</th>
+                    <th className="py-1.5 font-medium">AI 판단</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {evidence.candidates.map((c, i) => {
+                    const ok = dismissed.has(`${c.criterion_id}:${c.start}:${c.end}`);
+                    const f = ok ? undefined : findingAt(c.start, c.end);
+                    return (
+                      <tr key={i} className="border-b border-slate-100">
+                        <td className="py-1.5 pr-3 text-slate-600">{c.criterion_id}</td>
+                        <td className="py-1.5 pr-3 text-slate-800">{c.word}</td>
+                        <td className={`py-1.5 ${ok ? "text-slate-500" : "font-medium text-slate-900"}`}>
+                          {ok ? "문제없음으로 판단" : `지적에 반영${f ? ` (${f.id})` : ""}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h4 className="font-semibold text-slate-800">이번 검수에 쓴 기준 항목 ({criteria.items.length}개)</h4>
+          <p className="mt-1 text-xs text-slate-500">
+            기준표 기준일 {criteria.base_date ?? "-"} · AI는 아래 항목만 근거로 판단하고, 근거 id와 인용은 코드로 다시 확인합니다.
+          </p>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {criteria.items.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 text-xs">
+                <span className="w-20 shrink-0 font-semibold text-slate-700">{c.id}</span>
+                <SourceTypeBadge type={c.source_type} />
+                <span className="text-slate-800">{c.category}</span>
+                <span className="text-slate-400">· {c.legal_basis}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </details>
+  );
+}
+
+function RevisedText({ text, applied }: { text: string; applied: number }) {
+  const [copied, setCopied] = useState<"idle" | "done" | "fail">("idle");
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("done");
+    } catch {
+      // 클립보드 권한이 막힌 환경: 전문을 선택해 예전 방식으로 복사를 시도하고, 그래도 안 되면 Ctrl+C 안내
+      ref.current?.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      setCopied(ok ? "done" : "fail");
+    }
+    setTimeout(() => setCopied("idle"), 2000);
+  };
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold text-slate-900">수정본</h3>
+        <button
+          type="button"
+          onClick={copy}
+          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+        >
+          {copied === "done" ? "복사했습니다" : copied === "fail" ? "선택됨, Ctrl+C로 복사" : "전체 복사"}
+        </button>
+      </div>
+      <p className="mt-1 text-xs text-slate-500">
+        수정안 {applied}곳을 반영했습니다. 문맥에 맞는지 읽어 보고 다듬어 쓰세요.
+      </p>
+      <textarea
+        ref={ref}
+        readOnly
+        value={text}
+        rows={Math.min(24, Math.max(8, text.split("\n").length + 2))}
+        className="mt-3 w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-sm leading-7 text-slate-800"
+        aria-label="수정본 전문"
+      />
+    </section>
+  );
+}
+
+export function ResultView({ data, text, stale }: { data: ReviewApiResponse; text: string; stale: boolean }) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const counts = useMemo(
+    () => Object.fromEntries(RISK_ORDER.map((r) => [r, data.findings.filter((f) => f.risk === r).length])),
+    [data.findings],
+  );
+  const cards = useMemo(
+    () => [...data.findings].sort((a, b) => a.start - b.start),
+    [data.findings],
+  );
+
+  const goToCard = (id: string) => {
+    setActiveId(id);
+    const el = document.getElementById(`finding-${id}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  };
+  const goToMark = (id: string) => {
+    setActiveId(id);
+    document.getElementById(`mark-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {stale && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          검수한 뒤 입력 내용이나 업종이 바뀌었습니다. 아래 결과는 이전 입력 기준이니 다시 검수해 주세요.
+        </p>
+      )}
+
+      <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="text-lg font-bold text-slate-900">
+            검수 결과 {data.findings.length > 0 ? `${data.findings.length}건` : ""}
+          </h2>
+          {data.findings.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="위험도별 건수">
+              {RISK_ORDER.map((r) => (
+                <li key={r} className="flex items-center gap-1 text-sm text-slate-600">
+                  <RiskBadge risk={r} /> {counts[r]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <p className="mt-2 text-sm leading-6 text-slate-700">{data.summary}</p>
+      </section>
+
+      {data.findings.length === 0 ? (
+        <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+          <p className="font-semibold">기준표 기준으로 지적할 표현을 찾지 못했습니다.</p>
+          <p className="mt-1 text-emerald-900">
+            발견되지 않았다고 적법한 것은 아닙니다. 의료광고 사전 심의, 건강기능식품 표시·광고 심의 등 필요한 절차는 따로 확인해
+            주세요.
+          </p>
+        </section>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <section className="rounded-lg border border-slate-200 bg-white p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+            <h3 className="mb-2 text-sm font-semibold text-slate-500">원문 (구절을 누르면 설명으로 이동)</h3>
+            <HighlightedText text={text} findings={data.findings} activeId={activeId} onSelect={goToCard} />
+          </section>
+          <section className="flex flex-col gap-4" aria-label="지적 카드">
+            {cards.map((f) => (
+              <FindingCard key={f.id} f={f} criteria={data.criteria.items} active={activeId === f.id} onShowInText={goToMark} />
+            ))}
+          </section>
+        </div>
+      )}
+
+      {data.findings.length > 0 && <RevisedText text={data.revised_text} applied={data.evidence.revise.applied} />}
+
+      <EvidencePanel data={data} />
+    </div>
+  );
+}
