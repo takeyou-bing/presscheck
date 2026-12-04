@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import type { ReviewApiResponse } from "@/lib/review-response";
+import type { PolishApiResponse } from "@/lib/polish-prompt";
+import type { ReviewApiError, ReviewApiResponse } from "@/lib/review-response";
 import type { HoldReason } from "@/lib/revise";
 import { RISK_ORDER, RISK_STYLE, RiskBadge, SourceTypeBadge } from "./ui";
 
@@ -243,26 +244,15 @@ function EvidencePanel({ data }: { data: ReviewApiResponse }) {
   );
 }
 
-function RevisedText({
-  text,
-  applied,
-  held,
-  onSelect,
-}: {
-  text: string;
-  applied: number;
-  held: Finding[];
-  onSelect: (id: string) => void;
-}) {
+function CopyButton({ text, targetRef }: { text: string; targetRef: React.RefObject<HTMLTextAreaElement | null> }) {
   const [copied, setCopied] = useState<"idle" | "done" | "fail">("idle");
-  const ref = useRef<HTMLTextAreaElement>(null);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied("done");
     } catch {
       // 클립보드 권한이 막힌 환경: 전문을 선택해 예전 방식으로 복사를 시도하고, 그래도 안 되면 Ctrl+C 안내
-      ref.current?.select();
+      targetRef.current?.select();
       let ok = false;
       try {
         ok = document.execCommand("copy");
@@ -274,20 +264,116 @@ function RevisedText({
     setTimeout(() => setCopied("idle"), 2000);
   };
   return (
+    <button
+      type="button"
+      onClick={copy}
+      className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+    >
+      {copied === "done" ? "복사했습니다" : copied === "fail" ? "선택됨, Ctrl+C로 복사" : "전체 복사"}
+    </button>
+  );
+}
+
+type PolishState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "rejected"; reasons: string[] }
+  | { status: "done"; text: string; notes: string[]; ms: number };
+
+function RevisedText({
+  industry,
+  text,
+  applied,
+  held,
+  onSelect,
+}: {
+  industry: ReviewApiResponse["industry"];
+  text: string;
+  applied: number;
+  held: Finding[];
+  onSelect: (id: string) => void;
+}) {
+  const [polish, setPolish] = useState<PolishState>({ status: "idle" });
+  const [tab, setTab] = useState<"draft" | "polished">("draft");
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const shown = tab === "polished" && polish.status === "done" ? polish.text : text;
+
+  const runPolish = async () => {
+    setPolish({ status: "loading" });
+    try {
+      const res = await fetch("/api/polish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ industry, draft: text, check_items: held.map((f) => f.quote) }),
+        signal: AbortSignal.timeout(75_000),
+      });
+      const body = (await res.json().catch(() => null)) as PolishApiResponse | ReviewApiError | null;
+      if (!res.ok || !body || "error" in body) {
+        const message = body && "error" in body ? body.error.message : `문장을 다듬지 못했습니다 (HTTP ${res.status}).`;
+        setPolish({ status: "error", message });
+        return;
+      }
+      if (!body.verified) {
+        setPolish({ status: "rejected", reasons: body.reasons });
+        return;
+      }
+      setPolish({ status: "done", text: body.polished_text, notes: body.notes, ms: body.meta.ai_ms });
+      setTab("polished");
+    } catch (err) {
+      const timeout = err instanceof DOMException && err.name === "TimeoutError";
+      setPolish({
+        status: "error",
+        message: timeout ? "시간이 너무 오래 걸려 중단했습니다. 다시 시도해 주세요." : "서버에 연결하지 못했습니다.",
+      });
+    }
+  };
+
+  const tabCls = (on: boolean) =>
+    `rounded-md px-3 py-1 text-sm font-medium ${on ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
+
+  return (
     <section className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-slate-900">수정 초안</h3>
-        <button
-          type="button"
-          onClick={copy}
-          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          {copied === "done" ? "복사했습니다" : copied === "fail" ? "선택됨, Ctrl+C로 복사" : "전체 복사"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {polish.status !== "done" && (
+            <button
+              type="button"
+              onClick={runPolish}
+              disabled={polish.status === "loading"}
+              className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {polish.status === "loading" && (
+                <span className="size-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" aria-hidden />
+              )}
+              {polish.status === "loading" ? "다듬는 중…" : polish.status === "idle" ? "문장 다듬기" : "다시 다듬기"}
+            </button>
+          )}
+          <CopyButton text={shown} targetRef={ref} />
+        </div>
       </div>
       <p className="mt-1 text-xs text-slate-500">
         수정안 {applied}곳을 반영한 초안입니다. 배포 전에 문맥에 맞는지 읽어 보고 다듬어 쓰세요.
+        {polish.status === "idle" && " '문장 다듬기'를 누르면 AI가 연결이 어색한 곳만 고칩니다(10~20초)."}
       </p>
+
+      {polish.status === "error" && (
+        <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+          {polish.message}
+        </p>
+      )}
+      {polish.status === "rejected" && (
+        <div role="alert" className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <p className="font-semibold">다듬은 결과가 검증을 통과하지 못해 쓰지 않았습니다. 아래 수정 초안을 그대로 쓰세요.</p>
+          <ul className="mt-1 list-disc pl-5 text-amber-900">
+            {polish.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {held.length > 0 && (
         <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           <p className="font-semibold">수정 초안에 반영하지 않은 확인 사항 {held.length}건</p>
@@ -308,13 +394,48 @@ function RevisedText({
           </ul>
         </div>
       )}
+
+      {polish.status === "done" && (
+        <div className="mt-3 flex flex-col gap-2">
+          <div role="tablist" aria-label="초안 비교" className="flex gap-1">
+            <button type="button" role="tab" aria-selected={tab === "draft"} onClick={() => setTab("draft")} className={tabCls(tab === "draft")}>
+              수정 초안
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "polished"}
+              onClick={() => setTab("polished")}
+              className={tabCls(tab === "polished")}
+            >
+              다듬은 초안
+            </button>
+          </div>
+          {tab === "polished" && (
+            <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
+              <p className="font-semibold">
+                AI가 연결·흐름만 다듬었고, 새 수치·금지어·따옴표 안 문구 변경·확인 사항 누락이 없는지 코드로 확인했습니다 (
+                {(polish.ms / 1000).toFixed(1)}초).
+              </p>
+              {polish.notes.length > 0 && (
+                <ul className="mt-1 list-disc pl-5">
+                  {polish.notes.map((n) => (
+                    <li key={n}>{n}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <textarea
         ref={ref}
         readOnly
-        value={text}
-        rows={Math.min(24, Math.max(8, text.split("\n").length + 2))}
+        value={shown}
+        rows={Math.min(24, Math.max(8, shown.split("\n").length + 2))}
         className="mt-3 w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-sm leading-7 text-slate-800"
-        aria-label="수정 초안 전문"
+        aria-label={tab === "polished" && polish.status === "done" ? "다듬은 초안 전문" : "수정 초안 전문"}
       />
     </section>
   );
@@ -401,6 +522,8 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
 
       {data.findings.length > 0 && (
         <RevisedText
+          key={data.revised_text}
+          industry={data.industry}
           text={data.revised_text}
           applied={data.evidence.revise.applied}
           held={heldFindings}

@@ -19,7 +19,7 @@ export type ReviseResult = {
 };
 
 /** 자리표시자: [ ], 【 】, ○○ — 원문에 없던 것이 수정안에 들어가면 배포할 수 없는 문구로 본다 */
-const PLACEHOLDER = /\[[^\]\n]*\]|【[^】\n]*】|○○/g;
+export const PLACEHOLDER = /\[[^\]\n]*\]|【[^】\n]*】|○○/g;
 
 function holdReason(original: string, suggestion: string): HoldReason | null {
   if (suggestion.trim() === original.trim()) return "unchanged";

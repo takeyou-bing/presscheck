@@ -1,10 +1,11 @@
 import "server-only";
-import OpenAI, { APIError } from "openai";
+import { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { ReasoningEffort } from "openai/resources/shared";
 import type { ReviewIndustry } from "./criteria-data";
 import { getCriteriaFor } from "./criteria-data";
 import { serverEnv } from "./env";
+import { findRefusal, getClient, readEffort, toUsage, type AiErrorKind, type AiUsage } from "./openai-client";
 import {
   buildStaticPrefix,
   buildUserMessage,
@@ -20,17 +21,9 @@ import { findCandidates, type RuleCandidate } from "./rules";
  * - 결과의 criterion_id와 quote는 아직 검증 전이다. 사후 검증은 lib/verify.ts(STEP 06)에서 한다.
  */
 
-export type ReviewUsage = {
-  input_tokens: number;
-  /** 프롬프트 캐시로 읽은 입력 토큰 */
-  cached_input_tokens: number;
-  output_tokens: number;
-  /** 출력 토큰 중 추론 토큰 */
-  reasoning_tokens: number;
-  total_tokens: number;
-};
+export type ReviewUsage = AiUsage;
 
-export type ReviewErrorKind = "config" | "api" | "refusal" | "incomplete" | "parse";
+export type ReviewErrorKind = AiErrorKind;
 
 type ReviewMeta = {
   model: string;
@@ -45,20 +38,8 @@ export type ReviewResult =
   | ({ ok: true; findings: ReviewFinding[]; summary: string } & ReviewMeta)
   | ({ ok: false; error: { kind: ReviewErrorKind; message: string; status?: number } } & ReviewMeta);
 
-const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 /** 출력 상한. 추론 토큰도 여기에 포함되므로 넉넉히 둔다. */
 const MAX_OUTPUT_TOKENS = 16000;
-
-function readEffort(override?: string): ReasoningEffort | null {
-  const v = (override ?? serverEnv.reasoningEffort())?.trim();
-  return v && (EFFORTS as readonly string[]).includes(v) ? (v as ReasoningEffort) : null;
-}
-
-let client: OpenAI | null = null;
-function getClient(): OpenAI {
-  client ??= new OpenAI({ apiKey: serverEnv.openaiApiKey() });
-  return client;
-}
 
 export type ReviewInput = {
   industry: ReviewIndustry;
@@ -122,25 +103,12 @@ export async function reviewPressRelease(input: ReviewInput): Promise<ReviewResu
     };
   }
 
-  const u = response.usage;
-  const usage: ReviewUsage | null = u
-    ? {
-        input_tokens: u.input_tokens,
-        cached_input_tokens: u.input_tokens_details?.cached_tokens ?? 0,
-        output_tokens: u.output_tokens,
-        reasoning_tokens: u.output_tokens_details?.reasoning_tokens ?? 0,
-        total_tokens: u.total_tokens,
-      }
-    : null;
+  const usage = toUsage(response.usage);
 
   // 거절
-  for (const item of response.output) {
-    if (item.type !== "message") continue;
-    for (const c of item.content) {
-      if (c.type === "refusal") {
-        return { ok: false, error: { kind: "refusal", message: `모델이 검수를 거절했습니다: ${c.refusal}` }, ...meta(usage, model, effort) };
-      }
-    }
+  const refusal = findRefusal(response.output);
+  if (refusal !== null) {
+    return { ok: false, error: { kind: "refusal", message: `모델이 검수를 거절했습니다: ${refusal}` }, ...meta(usage, model, effort) };
   }
 
   // 응답 잘림 (출력 상한, 콘텐츠 필터 등)
