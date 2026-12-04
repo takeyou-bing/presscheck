@@ -1,6 +1,7 @@
 import type { CriterionItem, Risk, SourceType } from "./criteria";
 import { getCriteriaFor, type ReviewIndustry } from "./criteria-data";
-import type { ReviewFinding } from "./review-prompt";
+import type { ReviewCheck, ReviewFinding } from "./review-prompt";
+import { PLACEHOLDER } from "./revise";
 import { escapeRegExp, type RuleCandidate } from "./rules";
 
 /**
@@ -10,6 +11,8 @@ import { escapeRegExp, type RuleCandidate } from "./rules";
  * 3) 위치가 겹치는 AI 결과는 하나로 합친다 (위험도가 높은 것, 같으면 긴 구절을 남김).
  * 4) 금지어 후보와 합친다. AI 결과와 겹친 후보는 그 결과의 출처에 rule로 붙이고,
  *    겹치지 않은 후보는 AI가 문제없다고 본 것이므로 최종 결과에서 빼고 dismissed_candidates로 남긴다.
+ * 5) "근거가 있을 때" 수정안은 자리표시자가 들어 있거나 비어 있으면 뺀다.
+ * 6) 보도자료 전체 확인 사항(checks)도 기준 id를 검증하고, 같은 기준은 하나로 합친다.
  * AI를 다시 부르지 않는다.
  */
 
@@ -29,7 +32,10 @@ export type VerifiedFinding = {
   start: number;
   end: number;
   reason: string;
+  /** 근거 자료가 없을 때의 수정안 (수정 초안 기본값) */
   suggestion: string;
+  /** 근거 자료가 있을 때의 안. 사실 여부에 따라 판단이 갈리는 지적만 있다. */
+  if_substantiated: { evidence: string; suggestion: string } | null;
   explanation: string;
   /** 문맥 판단(ai)은 항상, 같은 위치를 금지어 검사도 찾았으면 rule도 붙는다 */
   sources: FindingSource[];
@@ -45,11 +51,25 @@ export type RemovedFinding = {
   reason: "unknown_criterion" | "quote_not_found";
 };
 
+/** 보도자료 전체에 대한 확인 사항 (원문 인용 없음) */
+export type VerifiedCheck = {
+  /** 화면 표시용 id (C1, C2 …) */
+  id: string;
+  criterion_id: string;
+  category: string;
+  legal_basis: string;
+  source_type: SourceType;
+  source_id: string;
+  reason: string;
+  what_to_check: string;
+};
+
 export type VerifyResult = {
   findings: VerifiedFinding[];
+  checks: VerifiedCheck[];
   /** AI가 문제없다고 본 금지어 후보 (근거 패널용) */
   dismissed_candidates: RuleCandidate[];
-  /** 사후 검증으로 뺀 AI 결과 */
+  /** 사후 검증으로 뺀 AI 결과 (확인 사항 포함, 확인 사항은 quote가 빈 문자열) */
   removed: { count: number; items: RemovedFinding[] };
   /** 위치가 겹쳐 하나로 합친 AI 결과 수 */
   merged_count: number;
@@ -89,10 +109,23 @@ export type VerifyInput = {
   text: string;
   industry: ReviewIndustry;
   findings: ReviewFinding[];
+  /** 보도자료 전체 확인 사항 (없으면 빈 배열로 본다) */
+  checks?: ReviewCheck[];
   candidates: RuleCandidate[];
 };
 
-export function verifyFindings({ text, industry, findings, candidates }: VerifyInput): VerifyResult {
+/** 근거가 있을 때의 안: 비었거나 자리표시자가 새로 들어 있으면 쓰지 않는다 */
+function cleanSubstantiated(
+  quote: string,
+  v: ReviewFinding["if_substantiated"] | undefined,
+): VerifiedFinding["if_substantiated"] {
+  if (!v || !v.evidence.trim()) return null;
+  const inQuote = new Set(quote.match(PLACEHOLDER) ?? []);
+  if ((v.suggestion.match(PLACEHOLDER) ?? []).some((p) => !inQuote.has(p))) return null;
+  return { evidence: v.evidence.trim(), suggestion: v.suggestion };
+}
+
+export function verifyFindings({ text, industry, findings, checks = [], candidates }: VerifyInput): VerifyResult {
   const items = new Map<string, CriterionItem>(getCriteriaFor(industry).map((i) => [i.id, i]));
   const removed: RemovedFinding[] = [];
 
@@ -152,6 +185,7 @@ export function verifyFindings({ text, industry, findings, candidates }: VerifyI
       end: winner.end,
       reason: winner.reason,
       suggestion: winner.suggestion,
+      if_substantiated: cleanSubstantiated(text.slice(winner.start, winner.end), winner.if_substantiated),
       explanation: winner.explanation,
       sources: matches.length ? ["ai", "rule"] : ["ai"],
       rule_matches: matches.map((c) => ({ criterion_id: c.criterion_id, match: c.match })),
@@ -159,8 +193,32 @@ export function verifyFindings({ text, industry, findings, candidates }: VerifyI
     };
   });
 
+  // 6) 확인 사항: 기준 id 검증, 같은 기준은 처음 것만
+  const seen = new Set<string>();
+  const verifiedChecks: VerifiedCheck[] = [];
+  for (const c of checks) {
+    const item = items.get(c.criterion_id.trim());
+    if (!item) {
+      removed.push({ criterion_id: c.criterion_id, quote: "", reason: "unknown_criterion" });
+      continue;
+    }
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    verifiedChecks.push({
+      id: `C${verifiedChecks.length + 1}`,
+      criterion_id: item.id,
+      category: item.category,
+      legal_basis: item.legal_basis,
+      source_type: item.source_type,
+      source_id: item.source_id,
+      reason: c.reason,
+      what_to_check: c.what_to_check,
+    });
+  }
+
   return {
     findings: verified,
+    checks: verifiedChecks,
     dismissed_candidates: candidates.filter((c) => !confirmed.has(c)),
     removed: { count: removed.length, items: removed },
     merged_count,

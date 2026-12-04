@@ -123,8 +123,8 @@ describe("reviseText", () => {
   test("verifyFindings 결과로 수정본을 만든다 (AI 재호출 없음)", () => {
     const original = "하루 두 잔이면 당뇨를 예방할 수 있다.\n식사 후 체지방을 태워 주는 차.";
     const findings: ReviewFinding[] = [
-      { quote: "당뇨를 예방할 수 있다", criterion_id: "FOOD-01", risk: "high", reason: "", suggestion: "가볍게 즐길 수 있다", explanation: "" },
-      { quote: "체지방을  태워주는", criterion_id: "FOOD-03", risk: "high", reason: "", suggestion: "구수한", explanation: "" },
+      { quote: "당뇨를 예방할 수 있다", criterion_id: "FOOD-01", risk: "high", reason: "", suggestion: "가볍게 즐길 수 있다", if_substantiated: null, explanation: "" },
+      { quote: "체지방을  태워주는", criterion_id: "FOOD-03", risk: "high", reason: "", suggestion: "구수한", if_substantiated: null, explanation: "" },
     ];
     const v = verifyFindings({ text: original, industry: "food", findings, candidates: [] });
     const r = reviseText(original, v.findings);

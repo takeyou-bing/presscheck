@@ -45,7 +45,13 @@ export async function runPressCheck(input: {
   if (!r.ok) {
     return { ok: false, error: r.error, candidates, review, total_ms: Math.round(performance.now() - started) };
   }
-  const verify = verifyFindings({ text: input.text, industry: input.industry, findings: r.findings, candidates });
+  const verify = verifyFindings({
+    text: input.text,
+    industry: input.industry,
+    findings: r.findings,
+    checks: r.checks,
+    candidates,
+  });
   const revise = reviseText(input.text, verify.findings);
   return {
     ok: true,

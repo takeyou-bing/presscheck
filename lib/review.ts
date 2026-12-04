@@ -10,6 +10,7 @@ import {
   buildStaticPrefix,
   buildUserMessage,
   ReviewOutputSchema,
+  type ReviewCheck,
   type ReviewFinding,
 } from "./review-prompt";
 import { findCandidates, type RuleCandidate } from "./rules";
@@ -35,7 +36,7 @@ type ReviewMeta = {
 };
 
 export type ReviewResult =
-  | ({ ok: true; findings: ReviewFinding[]; summary: string } & ReviewMeta)
+  | ({ ok: true; findings: ReviewFinding[]; checks: ReviewCheck[]; summary: string } & ReviewMeta)
   | ({ ok: false; error: { kind: ReviewErrorKind; message: string; status?: number } } & ReviewMeta);
 
 /** 출력 상한. 추론 토큰도 여기에 포함되므로 넉넉히 둔다. */
@@ -130,5 +131,5 @@ export async function reviewPressRelease(input: ReviewInput): Promise<ReviewResu
     return { ok: false, error: { kind: "parse", message: "구조화된 검수 결과를 받지 못했습니다." }, ...meta(usage, model, effort) };
   }
 
-  return { ok: true, findings: parsed.findings, summary: parsed.summary, ...meta(usage, model, effort) };
+  return { ok: true, findings: parsed.findings, checks: parsed.checks, summary: parsed.summary, ...meta(usage, model, effort) };
 }

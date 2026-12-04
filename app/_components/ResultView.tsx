@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { PolishApiResponse } from "@/lib/polish-prompt";
 import type { ReviewApiError, ReviewApiResponse } from "@/lib/review-response";
-import type { HoldReason } from "@/lib/revise";
+import { reviseText, type HoldReason, type ReviseResult } from "@/lib/revise";
 import { RISK_ORDER, RISK_STYLE, RiskBadge, SourceTypeBadge } from "./ui";
 
 type Finding = ReviewApiResponse["findings"][number];
@@ -55,12 +55,17 @@ function FindingCard({
   criteria,
   active,
   hold,
+  substantiated,
+  onChoose,
   onShowInText,
 }: {
   f: Finding;
   criteria: ReviewApiResponse["criteria"]["items"];
   active: boolean;
   hold?: HoldReason;
+  /** 근거 자료가 있다고 고른 경우 */
+  substantiated: boolean;
+  onChoose: (id: string, substantiated: boolean) => void;
   onShowInText: (id: string) => void;
 }) {
   const item = criteria.find((c) => c.id === f.criterion_id);
@@ -120,7 +125,47 @@ function FindingCard({
         </div>
         <div>
           <dt className="text-xs font-semibold text-slate-500">수정안</dt>
-          {hold === "unchanged" ? (
+          {f.if_substantiated ? (
+            <dd className="mt-1">
+              <fieldset className="grid gap-2">
+                <legend className="sr-only">{f.id} 근거 자료 여부에 따른 수정안 선택</legend>
+                <label className="flex cursor-pointer gap-2 rounded border border-slate-200 px-3 py-2 has-checked:border-emerald-400 has-checked:bg-emerald-50">
+                  <input
+                    type="radio"
+                    name={`evidence-${f.id}`}
+                    checked={!substantiated}
+                    onChange={() => onChoose(f.id, false)}
+                    className="mt-1 accent-emerald-600"
+                  />
+                  <span>
+                    <span className="block text-xs font-semibold text-slate-600">근거 자료가 없으면</span>
+                    <span className="text-slate-900">{isDeletion ? "이 구절을 삭제합니다." : f.suggestion}</span>
+                  </span>
+                </label>
+                <label className="flex cursor-pointer gap-2 rounded border border-slate-200 px-3 py-2 has-checked:border-emerald-400 has-checked:bg-emerald-50">
+                  <input
+                    type="radio"
+                    name={`evidence-${f.id}`}
+                    checked={substantiated}
+                    onChange={() => onChoose(f.id, true)}
+                    className="mt-1 accent-emerald-600"
+                  />
+                  <span>
+                    <span className="block text-xs font-semibold text-slate-600">근거 자료가 있으면</span>
+                    <span className="text-slate-900">
+                      {f.if_substantiated.suggestion.trim() === f.quote.trim()
+                        ? "원문 그대로 써도 됩니다."
+                        : f.if_substantiated.suggestion}
+                    </span>
+                    <span className="mt-1 block text-xs text-slate-600">필요한 근거: {f.if_substantiated.evidence}</span>
+                  </span>
+                </label>
+              </fieldset>
+              <p className="mt-1 text-xs text-slate-500">
+                고른 안이 아래 수정 초안에 반영됩니다. 근거 자료는 배포 전에 실제로 갖추고 있는지 확인하세요.
+              </p>
+            </dd>
+          ) : hold === "unchanged" ? (
             <dd className="mt-0.5 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
               문구 수정 없음 · 배포 전에 아래 설명의 내용을 확인하세요.
             </dd>
@@ -148,7 +193,7 @@ function FindingCard({
   );
 }
 
-function EvidencePanel({ data }: { data: ReviewApiResponse }) {
+function EvidencePanel({ data, revise }: { data: ReviewApiResponse; revise: ReviseResult }) {
   const { evidence, meta, criteria, findings } = data;
   const dismissed = new Set(evidence.dismissed_candidates.map((c) => `${c.criterion_id}:${c.start}:${c.end}`));
   const findingAt = (start: number, end: number) => findings.find((f) => start < f.end && f.start < end);
@@ -177,9 +222,10 @@ function EvidencePanel({ data }: { data: ReviewApiResponse }) {
             </li>
             <li>같은 위치라 합친 지적 {evidence.merged_count}건</li>
             <li>
-              수정본 반영 {evidence.revise.applied}곳
-              {evidence.revise.held.length > 0 && `, 확인 사항으로 남김 ${evidence.revise.held.length}곳`}
-              {evidence.revise.skipped > 0 && `, 건너뜀 ${evidence.revise.skipped}곳`}
+              수정 초안 반영 {revise.applied}곳
+              {revise.held.length > 0 && `, 원문 유지 ${revise.held.length}곳`}
+              {revise.skipped > 0 && `, 건너뜀 ${revise.skipped}곳`}
+              {data.checks.length > 0 && ` · 문서 전체 확인 사항 ${data.checks.length}건`}
             </li>
             <li className="text-slate-500 sm:col-span-2">
               모델 {meta.model} · 추론 강도 {meta.effort ?? "기본"}
@@ -441,6 +487,34 @@ function RevisedText({
   );
 }
 
+function ChecksPanel({ checks }: { checks: ReviewApiResponse["checks"] }) {
+  return (
+    <section aria-label="배포 전 확인 사항" className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm">
+      <h3 className="font-semibold text-sky-950">배포 전 확인 사항 {checks.length}건</h3>
+      <p className="mt-0.5 text-xs text-sky-900">
+        특정 문장의 문제가 아니라 보도자료 전체에 대해 확인하거나 보완할 내용입니다. 원문에 표시하지 않았습니다.
+      </p>
+      <ul className="mt-3 grid gap-3">
+        {checks.map((c) => (
+          <li key={c.id} className="rounded-md border border-sky-100 bg-white px-3 py-2">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-slate-500">{c.id}</span>
+              <span className="font-semibold text-slate-900">{c.category}</span>
+              <span className="text-xs text-slate-500">{c.criterion_id}</span>
+            </p>
+            <p className="mt-1 text-slate-900">{c.what_to_check}</p>
+            <p className="mt-1 text-xs text-slate-600">{c.reason}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+              <SourceTypeBadge type={c.source_type} />
+              <span>{c.legal_basis}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function ResultView({ data, text, stale }: { data: ReviewApiResponse; text: string; stale: boolean }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const counts = useMemo(
@@ -452,11 +526,31 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
     [data.findings],
   );
 
-  const holdById = useMemo(
-    () => new Map(data.evidence.revise.held.flatMap((h) => (h.id ? [[h.id, h.reason] as const] : []))),
-    [data.evidence.revise.held],
+  // 근거 자료가 있다고 고른 지적 id. 고를 때마다 수정 초안을 브라우저에서 다시 만든다 (AI 호출 없음)
+  const [substantiated, setSubstantiated] = useState<Set<string>>(() => new Set());
+  const choose = (id: string, yes: boolean) =>
+    setSubstantiated((prev) => {
+      const next = new Set(prev);
+      if (yes) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const draft = useMemo(
+    () =>
+      reviseText(
+        text,
+        data.findings.map((f) =>
+          f.if_substantiated && substantiated.has(f.id) ? { ...f, suggestion: f.if_substantiated.suggestion } : f,
+        ),
+      ),
+    [text, data.findings, substantiated],
   );
-  const heldFindings = cards.filter((f) => holdById.has(f.id));
+  const holdById = useMemo(
+    () => new Map(draft.held.flatMap((h) => (h.id ? [[h.id, h.reason] as const] : []))),
+    [draft.held],
+  );
+  // 근거가 있다고 골라 원문을 그대로 쓰는 지적은 확인 사항이 아니다
+  const heldFindings = cards.filter((f) => holdById.has(f.id) && !substantiated.has(f.id));
 
   const goToCard = (id: string) => {
     setActiveId(id);
@@ -495,6 +589,8 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
         <p className="mt-2 text-sm leading-6 text-slate-700">{data.summary}</p>
       </section>
 
+      {data.checks.length > 0 && <ChecksPanel checks={data.checks} />}
+
       {data.findings.length === 0 ? (
         <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
           <p className="font-semibold">기준표 기준으로 지적할 표현을 찾지 못했습니다.</p>
@@ -511,8 +607,14 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
           </section>
           <section className="flex flex-col gap-4" aria-label="지적 카드">
             {cards.map((f) => (
-              <FindingCard key={f.id} f={f} criteria={data.criteria.items} active={activeId === f.id}
-                hold={holdById.get(f.id)}
+              <FindingCard
+                key={f.id}
+                f={f}
+                criteria={data.criteria.items}
+                active={activeId === f.id}
+                hold={substantiated.has(f.id) ? undefined : holdById.get(f.id)}
+                substantiated={substantiated.has(f.id)}
+                onChoose={choose}
                 onShowInText={goToMark}
               />
             ))}
@@ -522,16 +624,16 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
 
       {data.findings.length > 0 && (
         <RevisedText
-          key={data.revised_text}
+          key={draft.revised_text}
           industry={data.industry}
-          text={data.revised_text}
-          applied={data.evidence.revise.applied}
+          text={draft.revised_text}
+          applied={draft.applied}
           held={heldFindings}
           onSelect={goToCard}
         />
       )}
 
-      <EvidencePanel data={data} />
+      <EvidencePanel data={data} revise={draft} />
     </div>
   );
 }

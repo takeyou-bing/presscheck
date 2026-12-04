@@ -40,6 +40,7 @@ export function buildReviewResponse(
     industry,
     summary: result.summary,
     findings: result.verify.findings,
+    checks: result.verify.checks,
     revised_text: result.revise.revised_text,
     criteria: {
       base_date: getCriteriaBaseDate(industry),

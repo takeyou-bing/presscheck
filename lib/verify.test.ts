@@ -6,7 +6,7 @@ import { findCandidates } from "./rules";
 import { locateQuote, verifyFindings } from "./verify";
 
 function f(quote: string, criterion_id: string, risk: ReviewFinding["risk"] = "high"): ReviewFinding {
-  return { quote, criterion_id, risk, reason: "이유", suggestion: `수정(${criterion_id})`, explanation: "설명" };
+  return { quote, criterion_id, risk, reason: "이유", suggestion: `수정(${criterion_id})`, if_substantiated: null, explanation: "설명" };
 }
 
 const TEXT =
@@ -112,5 +112,40 @@ describe("verifyFindings", () => {
     assert.equal(result.findings.length, 0);
     assert.equal(result.dismissed_candidates.length, candidates.length);
     assert.equal(result.removed.count, 0);
+  });
+});
+
+describe("근거가 있을 때의 안과 보도자료 전체 확인 사항", () => {
+  test("근거가 있을 때의 안은 그대로 넘기되, 비었거나 자리표시자가 있으면 뺀다", () => {
+    const quote = "구수한 맛과 국내산 보리 100%가 특징이다.";
+    const sub = (evidence: string, suggestion: string): ReviewFinding => ({
+      ...f(quote, "COMMON-06", "review"),
+      if_substantiated: { evidence, suggestion },
+    });
+    const ok = run([sub("원산지 증명 자료", quote)]).result.findings[0];
+    assert.deepEqual(ok.if_substantiated, { evidence: "원산지 증명 자료", suggestion: quote });
+    assert.equal(run([sub("  ", quote)]).result.findings[0].if_substantiated, null);
+    assert.equal(run([sub("시험 자료", "[시험기관] 시험에서 확인됐다.")]).result.findings[0].if_substantiated, null);
+  });
+
+  test("확인 사항은 기준 id를 검증하고 같은 기준은 하나만 남긴다", () => {
+    const candidates = findCandidates(TEXT, getCriteriaFor("food"));
+    const check = (criterion_id: string) => ({ criterion_id, reason: "이유", what_to_check: "확인할 것" });
+    const result = verifyFindings({
+      text: TEXT,
+      industry: "food",
+      findings: [],
+      checks: [check("FOOD-08"), check("FOOD-08"), check("MED-08"), check("COMMON-10")],
+      candidates,
+    });
+    assert.deepEqual(
+      result.checks.map((c) => [c.id, c.criterion_id]),
+      [
+        ["C1", "FOOD-08"],
+        ["C2", "COMMON-10"],
+      ],
+    );
+    assert.equal(result.checks[0].category, getCriteriaFor("food").find((i) => i.id === "FOOD-08")!.category);
+    assert.deepEqual(result.removed.items, [{ criterion_id: "MED-08", quote: "", reason: "unknown_criterion" }]);
   });
 });

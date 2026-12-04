@@ -25,12 +25,20 @@ describe("review-prompt", () => {
     assert.ok(!buildStaticPrefix("food").includes(text));
   });
 
-  test("출력 스키마: findings[{quote, criterion_id, risk, reason, suggestion, explanation}]와 summary", () => {
+  test("출력 스키마: findings(근거가 있을 때의 안 포함), checks, summary", () => {
+    const finding = { quote: "q", criterion_id: "FOOD-01", risk: "review", reason: "r", suggestion: "s", explanation: "e" };
     const ok = ReviewOutputSchema.safeParse({
-      findings: [{ quote: "q", criterion_id: "FOOD-01", risk: "review", reason: "r", suggestion: "s", explanation: "e" }],
+      findings: [
+        { ...finding, if_substantiated: null },
+        { ...finding, if_substantiated: { evidence: "시험 자료", suggestion: "q" } },
+      ],
+      checks: [{ criterion_id: "FOOD-08", reason: "r", what_to_check: "w" }],
       summary: "요약",
     });
     assert.ok(ok.success);
+    // Structured Outputs는 필드를 빠뜨릴 수 없으므로 if_substantiated와 checks도 반드시 있어야 한다
+    assert.ok(!ReviewOutputSchema.safeParse({ findings: [finding], checks: [], summary: "" }).success);
+    assert.ok(!ReviewOutputSchema.safeParse({ findings: [], summary: "" }).success);
     assert.ok(!ReviewOutputSchema.safeParse({ findings: [{ quote: "q", risk: "low" }], summary: "" }).success);
   });
 });
