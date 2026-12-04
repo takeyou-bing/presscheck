@@ -56,13 +56,53 @@ describe("reviseText", () => {
     assert.equal(r.revised_text, "첫 문장이다. 둘째 줄. 줄 끝 문장이다.\n셋째 줄.");
   });
 
+  test("문단 전체를 지우면 빈 줄이 겹쳐 남지 않는다", () => {
+    const t = "가 문단.\n\n나 문단.\n\n다 문단.\n\n라 문단.";
+    const del = (p: string) => ({ start: t.indexOf(p), end: t.indexOf(p) + p.length, suggestion: "" });
+    assert.equal(reviseText(t, [del("나 문단.")]).revised_text, "가 문단.\n\n다 문단.\n\n라 문단.");
+    assert.equal(reviseText(t, [del("나 문단."), del("다 문단.")]).revised_text, "가 문단.\n\n라 문단.");
+    assert.equal(reviseText(t, [del("라 문단.")]).revised_text, "가 문단.\n\n나 문단.\n\n다 문단.");
+    assert.equal(reviseText(t, [del("가 문단.")]).revised_text, "나 문단.\n\n다 문단.\n\n라 문단.");
+  });
+
+  test("수정안 끝의 공백이 원문 공백과 겹치면 하나만 남긴다", () => {
+    const t = '회사 측은 "효과가 있다"며 "살이 빠진다"고 설명했다.';
+    const a = '회사 측은 "효과가 있다"며';
+    const b = '"살이 빠진다"고 설명했다.';
+    const r = reviseText(t, [
+      { start: 0, end: a.length, suggestion: "회사 측은 " },
+      { start: t.indexOf(b), end: t.length, suggestion: "제품을 소개했다." },
+    ]);
+    assert.equal(r.revised_text, "회사 측은 제품을 소개했다.");
+  });
+
   test("공백만 있는 수정안도 삭제로 보고, 일반 수정안의 앞뒤 공백은 그대로 둔다", () => {
     assert.equal(reviseText("가 나 다", [{ start: 2, end: 3, suggestion: "  " }]).revised_text, "가 다");
     assert.equal(reviseText("가나다", [{ start: 1, end: 2, suggestion: " X " }]).revised_text, "가 X 다");
   });
 
   test("바꿀 것이 없으면 원문 그대로", () => {
-    assert.deepEqual(reviseText(text, []), { revised_text: text, applied: 0, skipped: 0 });
+    assert.deepEqual(reviseText(text, []), { revised_text: text, applied: 0, skipped: 0, held: [] });
+  });
+
+  test("원문과 같은 수정안(확인만 필요)과 자리표시자가 든 수정안은 반영하지 않고 held로 돌려준다", () => {
+    const t = "의원이 시술을 도입했다. 효과가 좋다. 회복이 빠르다. 예약은 [대표번호]로.";
+    const at = (p: string) => t.indexOf(p);
+    const r = reviseText(t, [
+      { id: "F1", start: at("의원이 시술을 도입했다."), end: at("의원이 시술을 도입했다.") + 13, suggestion: "의원이 시술을 도입했다. [부작용을 이곳에 기재]" },
+      { id: "F2", start: at("효과가 좋다."), end: at("효과가 좋다.") + 7, suggestion: "효과가 좋다." },
+      { id: "F3", start: at("회복이 빠르다."), end: at("회복이 빠르다.") + 8, suggestion: "회복 기간은 사람마다 다르다." },
+      { id: "F4", start: at("○○ 없음") , end: -1, suggestion: "x" },
+      // 원문에 이미 있던 대괄호는 자리표시자로 보지 않는다
+      { id: "F5", start: at("예약은 [대표번호]로."), end: t.length, suggestion: "예약은 [대표번호]로 받는다." },
+    ]);
+    assert.equal(r.revised_text, "의원이 시술을 도입했다. 효과가 좋다. 회복 기간은 사람마다 다르다. 예약은 [대표번호]로 받는다.");
+    assert.equal(r.applied, 2);
+    assert.equal(r.skipped, 1);
+    assert.deepEqual(r.held, [
+      { id: "F1", reason: "placeholder" },
+      { id: "F2", reason: "unchanged" },
+    ]);
   });
 
   test("verifyFindings 결과로 수정본을 만든다 (AI 재호출 없음)", () => {

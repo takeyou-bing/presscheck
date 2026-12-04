@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { ReviewApiResponse } from "@/lib/review-response";
+import type { HoldReason } from "@/lib/revise";
 import { RISK_ORDER, RISK_STYLE, RiskBadge, SourceTypeBadge } from "./ui";
 
 type Finding = ReviewApiResponse["findings"][number];
@@ -52,11 +53,13 @@ function FindingCard({
   f,
   criteria,
   active,
+  hold,
   onShowInText,
 }: {
   f: Finding;
   criteria: ReviewApiResponse["criteria"]["items"];
   active: boolean;
+  hold?: HoldReason;
   onShowInText: (id: string) => void;
 }) {
   const item = criteria.find((c) => c.id === f.criterion_id);
@@ -116,9 +119,20 @@ function FindingCard({
         </div>
         <div>
           <dt className="text-xs font-semibold text-slate-500">수정안</dt>
-          <dd className="mt-0.5 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
-            {isDeletion ? "이 구절은 삭제를 권장합니다." : f.suggestion}
-          </dd>
+          {hold === "unchanged" ? (
+            <dd className="mt-0.5 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+              문구 수정 없음 · 배포 전에 아래 설명의 내용을 확인하세요.
+            </dd>
+          ) : (
+            <dd className="mt-0.5 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
+              {isDeletion ? "이 구절은 삭제를 권장합니다." : f.suggestion}
+            </dd>
+          )}
+          {hold === "placeholder" && (
+            <dd className="mt-1 text-xs text-amber-800">
+              채워 넣어야 할 자리가 있어 수정 초안에는 넣지 않았습니다.
+            </dd>
+          )}
         </div>
         <div>
           <dt className="text-xs font-semibold text-slate-500">설명</dt>
@@ -163,6 +177,7 @@ function EvidencePanel({ data }: { data: ReviewApiResponse }) {
             <li>같은 위치라 합친 지적 {evidence.merged_count}건</li>
             <li>
               수정본 반영 {evidence.revise.applied}곳
+              {evidence.revise.held.length > 0 && `, 확인 사항으로 남김 ${evidence.revise.held.length}곳`}
               {evidence.revise.skipped > 0 && `, 건너뜀 ${evidence.revise.skipped}곳`}
             </li>
             <li className="text-slate-500 sm:col-span-2">
@@ -228,7 +243,17 @@ function EvidencePanel({ data }: { data: ReviewApiResponse }) {
   );
 }
 
-function RevisedText({ text, applied }: { text: string; applied: number }) {
+function RevisedText({
+  text,
+  applied,
+  held,
+  onSelect,
+}: {
+  text: string;
+  applied: number;
+  held: Finding[];
+  onSelect: (id: string) => void;
+}) {
   const [copied, setCopied] = useState<"idle" | "done" | "fail">("idle");
   const ref = useRef<HTMLTextAreaElement>(null);
   const copy = async () => {
@@ -251,7 +276,7 @@ function RevisedText({ text, applied }: { text: string; applied: number }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-slate-900">수정본</h3>
+        <h3 className="text-base font-semibold text-slate-900">수정 초안</h3>
         <button
           type="button"
           onClick={copy}
@@ -261,15 +286,35 @@ function RevisedText({ text, applied }: { text: string; applied: number }) {
         </button>
       </div>
       <p className="mt-1 text-xs text-slate-500">
-        수정안 {applied}곳을 반영했습니다. 문맥에 맞는지 읽어 보고 다듬어 쓰세요.
+        수정안 {applied}곳을 반영한 초안입니다. 배포 전에 문맥에 맞는지 읽어 보고 다듬어 쓰세요.
       </p>
+      {held.length > 0 && (
+        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <p className="font-semibold">수정 초안에 반영하지 않은 확인 사항 {held.length}건</p>
+          <ul className="mt-1 grid gap-1">
+            {held.map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(f.id)}
+                  className="mr-1 text-xs font-bold text-amber-900 hover:underline"
+                >
+                  {f.id}
+                </button>
+                <span className="font-medium">{f.category}</span>
+                <span className="text-amber-900"> — {f.explanation}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <textarea
         ref={ref}
         readOnly
         value={text}
         rows={Math.min(24, Math.max(8, text.split("\n").length + 2))}
         className="mt-3 w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-sm leading-7 text-slate-800"
-        aria-label="수정본 전문"
+        aria-label="수정 초안 전문"
       />
     </section>
   );
@@ -285,6 +330,12 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
     () => [...data.findings].sort((a, b) => a.start - b.start),
     [data.findings],
   );
+
+  const holdById = useMemo(
+    () => new Map(data.evidence.revise.held.flatMap((h) => (h.id ? [[h.id, h.reason] as const] : []))),
+    [data.evidence.revise.held],
+  );
+  const heldFindings = cards.filter((f) => holdById.has(f.id));
 
   const goToCard = (id: string) => {
     setActiveId(id);
@@ -339,13 +390,23 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
           </section>
           <section className="flex flex-col gap-4" aria-label="지적 카드">
             {cards.map((f) => (
-              <FindingCard key={f.id} f={f} criteria={data.criteria.items} active={activeId === f.id} onShowInText={goToMark} />
+              <FindingCard key={f.id} f={f} criteria={data.criteria.items} active={activeId === f.id}
+                hold={holdById.get(f.id)}
+                onShowInText={goToMark}
+              />
             ))}
           </section>
         </div>
       )}
 
-      {data.findings.length > 0 && <RevisedText text={data.revised_text} applied={data.evidence.revise.applied} />}
+      {data.findings.length > 0 && (
+        <RevisedText
+          text={data.revised_text}
+          applied={data.evidence.revise.applied}
+          held={heldFindings}
+          onSelect={goToCard}
+        />
+      )}
 
       <EvidencePanel data={data} />
     </div>

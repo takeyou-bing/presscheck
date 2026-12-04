@@ -1,9 +1,12 @@
 /**
  * 수정본 만들기. 검증된 지적의 원문 위치(start, end)를 뒤에서부터 수정안으로 바꾼다.
  * 뒤에서부터 바꾸므로 앞쪽 위치가 밀리지 않는다. AI를 다시 부르지 않는다.
+ * 배포할 수 없는 수정안(원문과 같음 = 확인만 필요, 자리표시자 포함)은 반영하지 않고 held로 돌려준다.
  */
 
-export type Replacement = { start: number; end: number; suggestion: string };
+export type Replacement = { start: number; end: number; suggestion: string; id?: string };
+
+export type HoldReason = "unchanged" | "placeholder";
 
 export type ReviseResult = {
   revised_text: string;
@@ -11,7 +14,19 @@ export type ReviseResult = {
   applied: number;
   /** 위치가 잘못됐거나 앞서 바꾼 범위와 겹쳐 건너뛴 건수 */
   skipped: number;
+  /** 수정본에 넣지 않은 확인 사항 (원문 순서) */
+  held: { id?: string; reason: HoldReason }[];
 };
+
+/** 자리표시자: [ ], 【 】, ○○ — 원문에 없던 것이 수정안에 들어가면 배포할 수 없는 문구로 본다 */
+const PLACEHOLDER = /\[[^\]\n]*\]|【[^】\n]*】|○○/g;
+
+function holdReason(original: string, suggestion: string): HoldReason | null {
+  if (suggestion.trim() === original.trim()) return "unchanged";
+  const inOriginal = new Set(original.match(PLACEHOLDER) ?? []);
+  if ((suggestion.match(PLACEHOLDER) ?? []).some((p) => !inOriginal.has(p))) return "placeholder";
+  return null;
+}
 
 const HSPACE = /[ \t 　]/;
 
@@ -32,6 +47,15 @@ function widenDeletion(text: string, start: number, end: number): { start: numbe
   if (isLineEnd(e)) {
     while (s > 0 && HSPACE.test(text[s - 1])) s--;
   }
+  // 줄(문단) 전체를 지우면 빈 줄이 겹쳐 남지 않도록 뒤의 줄바꿈을, 마지막 줄이면 앞의 줄바꿈을 함께 지운다
+  const isLineStart = (i: number) => i === 0 || text[i - 1] === "\n" || text[i - 1] === "\r";
+  if (isLineStart(s) && isLineEnd(e)) {
+    if (e < text.length) {
+      while (e < text.length && /\s/.test(text[e])) e++;
+    } else {
+      while (s > 0 && /\s/.test(text[s - 1])) s--;
+    }
+  }
   return { start: s, end: e };
 }
 
@@ -40,6 +64,7 @@ export function reviseText(text: string, replacements: Replacement[]): ReviseRes
   let out = text;
   let applied = 0;
   let skipped = 0;
+  const held: ReviseResult["held"] = [];
   let limit = text.length; // 이미 바꾼 범위의 시작 위치. 이보다 뒤로 넘어가면 겹침
   for (const r of sorted) {
     const valid =
@@ -48,13 +73,26 @@ export function reviseText(text: string, replacements: Replacement[]): ReviseRes
       skipped++;
       continue;
     }
+    const hold = holdReason(text.slice(r.start, r.end), r.suggestion);
+    if (hold) {
+      held.unshift({ id: r.id, reason: hold });
+      continue;
+    }
     // 원문 기준으로 넓히되, 이미 바꾼 범위(limit)는 넘지 않는다
     const isDeletion = r.suggestion.trim() === "";
     const span = isDeletion ? widenDeletion(text, r.start, r.end) : r;
     const end = Math.min(span.end, limit);
-    out = out.slice(0, span.start) + (isDeletion ? "" : r.suggestion) + out.slice(end);
+    // 수정안 앞뒤 공백이 원문의 공백(또는 줄 시작·끝)과 겹치면 수정안 쪽 공백을 뺀다
+    let suggestion = isDeletion ? "" : r.suggestion;
+    if (suggestion) {
+      const after = out[end];
+      if (after === undefined || after === "\n" || after === "\r" || HSPACE.test(after)) suggestion = suggestion.replace(/[ \t 　]+$/, "");
+      const before = out[span.start - 1];
+      if (before === undefined || before === "\n" || before === "\r" || HSPACE.test(before)) suggestion = suggestion.replace(/^[ \t 　]+/, "");
+    }
+    out = out.slice(0, span.start) + suggestion + out.slice(end);
     limit = span.start;
     applied++;
   }
-  return { revised_text: out, applied, skipped };
+  return { revised_text: out, applied, skipped, held };
 }

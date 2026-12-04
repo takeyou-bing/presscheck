@@ -54,7 +54,7 @@ export function buildReviewResponse(
       removed_count: result.verify.removed.count,
       removed: result.verify.removed.items.map((r) => ({ criterion_id: r.criterion_id, reason: r.reason })),
       merged_count: result.verify.merged_count,
-      revise: { applied: result.revise.applied, skipped: result.revise.skipped },
+      revise: { applied: result.revise.applied, skipped: result.revise.skipped, held: result.revise.held },
     },
     meta: {
       model: result.review.model,
