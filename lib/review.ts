@@ -1,11 +1,10 @@
 import "server-only";
-import { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { ReasoningEffort } from "openai/resources/shared";
 import type { ReviewIndustry } from "./criteria-data";
 import { getCriteriaFor } from "./criteria-data";
 import { serverEnv } from "./env";
-import { findRefusal, getClient, readEffort, toUsage, type AiErrorKind, type AiUsage } from "./openai-client";
+import { classifyApiError, findRefusal, getClient, readEffort, toUsage, type AiErrorKind, type AiUsage } from "./openai-client";
 import {
   buildStaticPrefix,
   buildUserMessage,
@@ -89,13 +88,8 @@ export async function reviewPressRelease(input: ReviewInput): Promise<ReviewResu
       text: { format: zodTextFormat(ReviewOutputSchema, "press_review") },
     });
   } catch (e) {
-    if (e instanceof APIError) {
-      return {
-        ok: false,
-        error: { kind: "api", message: `OpenAI API 오류 (${e.status ?? "연결 실패"}): ${e.message}`, status: e.status },
-        ...meta(null, model, effort),
-      };
-    }
+    const apiError = classifyApiError(e);
+    if (apiError) return { ok: false, error: apiError, ...meta(null, model, effort) };
     // 스키마에 맞지 않는 JSON 등
     return {
       ok: false,

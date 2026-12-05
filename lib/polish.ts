@@ -1,10 +1,9 @@
 import "server-only";
-import { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { ReasoningEffort } from "openai/resources/shared";
 import type { ReviewIndustry } from "./criteria-data";
 import { serverEnv } from "./env";
-import { findRefusal, getClient, readEffort, toUsage, type AiErrorKind, type AiUsage } from "./openai-client";
+import { classifyApiError, findRefusal, getClient, readEffort, toUsage, type AiErrorKind, type AiUsage } from "./openai-client";
 import { checkPolished } from "./polish-check";
 import { buildPolishUserMessage, POLISH_INSTRUCTIONS, PolishOutputSchema } from "./polish-prompt";
 
@@ -62,13 +61,8 @@ export async function polishDraft(input: {
       text: { format: zodTextFormat(PolishOutputSchema, "press_polish") },
     });
   } catch (e) {
-    if (e instanceof APIError) {
-      return {
-        ok: false,
-        error: { kind: "api", message: `OpenAI API 오류 (${e.status ?? "연결 실패"}): ${e.message}`, status: e.status },
-        ...meta(null, model, effort),
-      };
-    }
+    const apiError = classifyApiError(e);
+    if (apiError) return { ok: false, error: apiError, ...meta(null, model, effort) };
     return { ok: false, error: { kind: "parse", message: (e as Error).message }, ...meta(null, model, effort) };
   }
 

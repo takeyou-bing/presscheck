@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { ReviewFinding } from "./review-prompt";
-import { reviseText } from "./revise";
+import { findQuoteIssues, hasUnbalancedQuotes, reviseText } from "./revise";
 import { verifyFindings } from "./verify";
 
 describe("reviseText", () => {
@@ -130,5 +130,21 @@ describe("reviseText", () => {
     const r = reviseText(original, v.findings);
     assert.equal(r.revised_text, "하루 두 잔이면 가볍게 즐길 수 있다.\n식사 후 구수한 차.");
     assert.equal(r.applied, 2);
+  });
+});
+
+describe("따옴표 짝 확인", () => {
+  test("곧은 따옴표 홀수, 둥근 따옴표 여닫이 불일치를 찾는다", () => {
+    assert.equal(hasUnbalancedQuotes('그는 "좋다"고 말했다.'), false);
+    assert.equal(hasUnbalancedQuotes('이어 "뼈이식 필요 여부는 검사로 정한다.'), true);
+    assert.equal(hasUnbalancedQuotes("“좋다”고 했고 ‘상’을 받았다"), false);
+    assert.equal(hasUnbalancedQuotes("“좋다고 했다"), true);
+  });
+
+  test("수정으로 새로 깨진 줄만 돌려주고, 원문부터 깨져 있던 줄은 뺀다", () => {
+    const original = ['원장은 "통증 없이 끝난다"며 "성공률이 높다"고 말했다.', '인용 "원문부터 짝이 안 맞음'].join("\n");
+    const revised = ['원장은 "검사 결과에 따라 다르다고 말했다.', '인용 "원문부터 짝이 안 맞음'].join("\n");
+    assert.deepEqual(findQuoteIssues(original, revised), ['원장은 "검사 결과에 따라 다르다고 말했다.']);
+    assert.deepEqual(findQuoteIssues(original, original), []);
   });
 });

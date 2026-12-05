@@ -64,6 +64,8 @@ export async function POST(request: Request) {
         return status === 429
           ? errorResponse(429, "요청이 많아 잠시 다듬을 수 없습니다. 잠시 후 다시 시도해 주세요.")
           : errorResponse(502, "AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      case "timeout":
+        return errorResponse(504, "AI 응답이 늦어 다듬기를 중단했습니다. 기존 수정 초안을 사용하거나 잠시 후 다시 시도해 주세요.");
       case "refusal":
       case "incomplete":
         return errorResponse(422, "AI가 문장을 다듬지 못했습니다. 기존 수정 초안을 사용해 주세요.");

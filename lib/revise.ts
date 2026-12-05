@@ -97,3 +97,30 @@ export function reviseText(text: string, replacements: Replacement[]): ReviseRes
   }
   return { revised_text: out, applied, skipped, held };
 }
+
+// ---------- 따옴표 짝 확인 ----------
+
+const count = (s: string, ch: string) => s.split(ch).length - 1;
+
+/** 한 줄 안에서 따옴표 짝이 맞지 않는지 (곧은 따옴표는 홀수, 둥근 따옴표는 여는·닫는 수가 다르면) */
+export function hasUnbalancedQuotes(line: string): boolean {
+  return (
+    count(line, '"') % 2 === 1 ||
+    count(line, "'") % 2 === 1 ||
+    count(line, "“") !== count(line, "”") ||
+    count(line, "‘") !== count(line, "’")
+  );
+}
+
+/**
+ * 수정 초안에서 따옴표 짝이 새로 깨진 줄을 찾는다. 원문에서 이미 짝이 안 맞던 줄과 같은 줄은 빼고,
+ * 앞부분(최대 40자)을 돌려준다. 수정안을 되돌리지는 않고 화면에서 확인을 권하는 데만 쓴다.
+ */
+export function findQuoteIssues(original: string, revised: string): string[] {
+  const before = new Set(original.split("\n").filter(hasUnbalancedQuotes).map((l) => l.trim()));
+  return revised
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && hasUnbalancedQuotes(l) && !before.has(l))
+    .map((l) => (l.length > 40 ? `${l.slice(0, 40)}…` : l));
+}

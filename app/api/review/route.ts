@@ -78,6 +78,8 @@ export async function POST(request: Request) {
         return status === 429
           ? errorResponse(429, "요청이 많아 잠시 검수할 수 없습니다. 잠시 후 다시 시도해 주세요.")
           : errorResponse(502, "AI 검수 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      case "timeout":
+        return errorResponse(504, "AI 응답이 늦어 검수를 중단했습니다. 잠시 후 다시 시도하거나, 보도자료를 나눠 검수해 주세요.");
       case "refusal":
         return errorResponse(422, "AI가 이 보도자료의 검수를 거절했습니다. 내용을 확인한 뒤 다시 시도해 주세요.");
       case "incomplete":

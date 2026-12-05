@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { PolishApiResponse } from "@/lib/polish-prompt";
 import type { ReviewApiError, ReviewApiResponse } from "@/lib/review-response";
-import { reviseText, type HoldReason, type ReviseResult } from "@/lib/revise";
+import { findQuoteIssues, reviseText, type HoldReason, type ReviseResult } from "@/lib/revise";
 import { RISK_ORDER, RISK_STYLE, RiskBadge, SourceTypeBadge } from "./ui";
 
 type Finding = ReviewApiResponse["findings"][number];
@@ -332,12 +332,15 @@ function RevisedText({
   text,
   applied,
   held,
+  quoteIssues,
   onSelect,
 }: {
   industry: ReviewApiResponse["industry"];
   text: string;
   applied: number;
   held: Finding[];
+  /** 수정으로 따옴표 짝이 새로 깨진 줄 (앞부분) */
+  quoteIssues: string[];
   onSelect: (id: string) => void;
 }) {
   const [polish, setPolish] = useState<PolishState>({ status: "idle" });
@@ -420,6 +423,17 @@ function RevisedText({
         </div>
       )}
 
+      {quoteIssues.length > 0 && (
+        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <p className="font-semibold">따옴표 짝이 맞지 않는 문장 {quoteIssues.length}곳이 있습니다. 배포 전에 확인하세요.</p>
+          <ul className="mt-1 list-disc pl-5 text-amber-900">
+            {quoteIssues.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {held.length > 0 && (
         <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           <p className="font-semibold">수정 초안에 반영하지 않은 확인 사항 {held.length}건</p>
@@ -493,6 +507,7 @@ function ChecksPanel({ checks }: { checks: ReviewApiResponse["checks"] }) {
       <h3 className="font-semibold text-sky-950">배포 전 확인 사항 {checks.length}건</h3>
       <p className="mt-0.5 text-xs text-sky-900">
         특정 문장의 문제가 아니라 보도자료 전체에 대해 확인하거나 보완할 내용입니다. 원문에 표시하지 않았습니다.
+        보도자료 자체는 광고가 아닐 수 있지만, 매체에 그대로 게재되거나 홈페이지·SNS 등 자사 채널에 다시 쓰면 광고 규제가 적용될 수 있습니다.
       </p>
       <ul className="mt-3 grid gap-3">
         {checks.map((c) => (
@@ -549,6 +564,7 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
     () => new Map(draft.held.flatMap((h) => (h.id ? [[h.id, h.reason] as const] : []))),
     [draft.held],
   );
+  const quoteIssues = useMemo(() => findQuoteIssues(text, draft.revised_text), [text, draft.revised_text]);
   // 근거가 있다고 골라 원문을 그대로 쓰는 지적은 확인 사항이 아니다
   const heldFindings = cards.filter((f) => holdById.has(f.id) && !substantiated.has(f.id));
 
@@ -629,6 +645,7 @@ export function ResultView({ data, text, stale }: { data: ReviewApiResponse; tex
           text={draft.revised_text}
           applied={draft.applied}
           held={heldFindings}
+          quoteIssues={quoteIssues}
           onSelect={goToCard}
         />
       )}

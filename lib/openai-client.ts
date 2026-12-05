@@ -1,5 +1,5 @@
 import "server-only";
-import OpenAI from "openai";
+import OpenAI, { APIConnectionTimeoutError, APIError } from "openai";
 import type { ReasoningEffort } from "openai/resources/shared";
 import type { ResponseUsage } from "openai/resources/responses/responses";
 import { serverEnv } from "./env";
@@ -19,7 +19,7 @@ export type AiUsage = {
   total_tokens: number;
 };
 
-export type AiErrorKind = "config" | "api" | "refusal" | "incomplete" | "parse";
+export type AiErrorKind = "config" | "api" | "timeout" | "refusal" | "incomplete" | "parse";
 
 const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 
@@ -28,10 +28,27 @@ export function readEffort(override?: string): ReasoningEffort | null {
   return v && (EFFORTS as readonly string[]).includes(v) ? (v as ReasoningEffort) : null;
 }
 
+/**
+ * AI 호출 하나의 최대 대기 시간. API 라우트의 maxDuration(60초) 안에서 정리된 오류를 돌려줄 수 있도록
+ * 그보다 짧게 두고, SDK 기본 재시도(2회)는 끈다. 재시도가 붙으면 60초를 넘겨 Vercel이 연결을 끊는다.
+ */
+export const AI_TIMEOUT_MS = 50_000;
+
 let client: OpenAI | null = null;
 export function getClient(): OpenAI {
-  client ??= new OpenAI({ apiKey: serverEnv.openaiApiKey() });
+  client ??= new OpenAI({ apiKey: serverEnv.openaiApiKey(), timeout: AI_TIMEOUT_MS, maxRetries: 0 });
   return client;
+}
+
+/** SDK 호출 중 난 오류를 분류한다. APIError가 아니면 null (호출한 쪽에서 parse 등으로 처리) */
+export function classifyApiError(e: unknown): { kind: AiErrorKind; message: string; status?: number } | null {
+  if (e instanceof APIConnectionTimeoutError) {
+    return { kind: "timeout", message: `OpenAI API 응답이 ${AI_TIMEOUT_MS / 1000}초 안에 오지 않았습니다.` };
+  }
+  if (e instanceof APIError) {
+    return { kind: "api", message: `OpenAI API 오류 (${e.status ?? "연결 실패"}): ${e.message}`, status: e.status };
+  }
+  return null;
 }
 
 export function toUsage(u: ResponseUsage | undefined | null): AiUsage | null {

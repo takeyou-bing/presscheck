@@ -12,6 +12,7 @@ import { escapeRegExp, type RuleCandidate } from "./rules";
  * 4) 금지어 후보와 합친다. AI 결과와 겹친 후보는 그 결과의 출처에 rule로 붙이고,
  *    겹치지 않은 후보는 AI가 문제없다고 본 것이므로 최종 결과에서 빼고 dismissed_candidates로 남긴다.
  * 5) "근거가 있을 때" 수정안은 자리표시자가 들어 있거나 비어 있으면 뺀다.
+ *    근거와 상관없이 금지되는 기준(NO_SUBSTANTIATION)에 걸린 지적이면 AI가 줬어도 뺀다.
  * 6) 보도자료 전체 확인 사항(checks)도 기준 id를 검증하고, 같은 기준은 하나로 합친다.
  * AI를 다시 부르지 않는다.
  */
@@ -78,6 +79,26 @@ export type VerifyResult = {
 const RISK_RANK: Record<Risk, number> = { high: 3, medium: 2, review: 1 };
 
 /**
+ * 근거 자료가 있어도 쓸 수 없는 표현을 다루는 기준. 이 기준에 걸린 지적에는 "근거 자료가 있으면" 안을 주지 않는다.
+ * 프롬프트 규칙 7도 같은 내용을 요구하지만, AI 출력에만 맡기지 않고 코드로 막는다 (CLAUDE.md 규칙 3).
+ * 기준표(data/criteria)는 바꾸지 않고 여기서 관리한다. 목록은 2026-12-06 사용자 확인.
+ * 인정·심사를 받으면 쓸 수 있는 경우가 있는 FOOD-04, COS-02는 넣지 않았다.
+ */
+export const NO_SUBSTANTIATION: ReadonlySet<string> = new Set([
+  "COMMON-04", // 비방
+  "FOOD-01", // 질병 예방·치료 효능
+  "FOOD-02", // 의약품으로 오인
+  "FOOD-05", // 의사·약사 등 전문가 추천·보증
+  "FOOD-06", // 체험기·감사장
+  "COS-01", // 의약품으로 오인 (질병 진단·치료·예방)
+  "COS-05", // 의사·약사·의료기관 등의 추천·보증
+  "MED-02", // 환자 치료경험담
+  "MED-04", // 다른 의료인·의료기관 비방
+  "MED-10", // 전문의약품 대중 광고
+  "MED-11", // 의약품 전문가 보증·효능 암시 기사
+]);
+
+/**
  * quote를 원문에서 찾는다. 먼저 글자 그대로 찾고, 없으면 공백 차이를 허용해 찾는다.
  * 이미 쓴 위치(used)와 겹치지 않는 첫 위치를 돌려준다.
  */
@@ -132,18 +153,24 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
   // 1)·2) 기준 id와 인용 검증
   type Located = ReviewFinding & { start: number; end: number; item: CriterionItem };
   const located: Located[] = [];
+  // 인용 문구(공백 무시)별로 이미 배정한 위치
+  const placed = new Map<string, { start: number; end: number }[]>();
   for (const f of findings) {
     const item = items.get(f.criterion_id.trim());
     if (!item) {
       removed.push({ criterion_id: f.criterion_id, quote: f.quote, reason: "unknown_criterion" });
       continue;
     }
-    // 같은 구절을 다른 기준으로 지적한 경우도 3)에서 합칠 수 있도록 used 없이 찾는다
-    const pos = locateQuote(text, f.quote);
+    // 같은 문구를 인용한 지적이 여럿이면 원문에서 그 문구가 나오는 다음 위치에 차례로 배정한다
+    // (제목과 본문에 같은 표현이 있을 때 둘 다 표시·수정되도록). 남은 위치가 없으면 같은 자리로 보고 3)에서 합친다.
+    const key = f.quote.replace(/\s+/g, "");
+    const prev = placed.get(key) ?? [];
+    const pos = locateQuote(text, f.quote, prev) ?? locateQuote(text, f.quote);
     if (!pos) {
       removed.push({ criterion_id: f.criterion_id, quote: f.quote, reason: "quote_not_found" });
       continue;
     }
+    placed.set(key, [...prev, pos]);
     located.push({ ...f, criterion_id: item.id, ...pos, item });
   }
 
@@ -185,7 +212,10 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
       end: winner.end,
       reason: winner.reason,
       suggestion: winner.suggestion,
-      if_substantiated: cleanSubstantiated(text.slice(winner.start, winner.end), winner.if_substantiated),
+      // 같은 자리에 금지 기준이 하나라도 걸려 있으면 근거가 있어도 쓸 수 없다
+      if_substantiated: cluster.some((f) => NO_SUBSTANTIATION.has(f.criterion_id))
+        ? null
+        : cleanSubstantiated(text.slice(winner.start, winner.end), winner.if_substantiated),
       explanation: winner.explanation,
       sources: matches.length ? ["ai", "rule"] : ["ai"],
       rule_matches: matches.map((c) => ({ criterion_id: c.criterion_id, match: c.match })),

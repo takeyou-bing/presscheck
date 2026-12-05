@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { getCriteriaFor } from "./criteria-data";
 import type { ReviewFinding } from "./review-prompt";
 import { findCandidates } from "./rules";
-import { locateQuote, verifyFindings } from "./verify";
+import { locateQuote, NO_SUBSTANTIATION, verifyFindings } from "./verify";
 
 function f(quote: string, criterion_id: string, risk: ReviewFinding["risk"] = "high"): ReviewFinding {
   return { quote, criterion_id, risk, reason: "이유", suggestion: `수정(${criterion_id})`, if_substantiated: null, explanation: "설명" };
@@ -107,6 +107,21 @@ describe("verifyFindings", () => {
     assert.ok(result.findings[0].start < result.findings[1].start, "원문 위치 순");
   });
 
+  test("같은 문구를 인용한 지적이 여럿이면 원문의 다음 위치에 차례로 배정한다", () => {
+    const text = "국내 최초로 출시한 차.\n\n회사는 국내 최초로 이 공법을 썼다고 밝혔다.";
+    const { result } = run([f("국내 최초로", "COMMON-05", "review"), f("국내 최초로", "COMMON-05", "review")], text);
+    assert.equal(result.findings.length, 2);
+    assert.equal(result.merged_count, 0);
+    assert.deepEqual(
+      result.findings.map((x) => x.start),
+      [0, text.lastIndexOf("국내 최초로")],
+    );
+    // 원문에 한 번만 있으면 같은 자리로 보고 합친다
+    const once = run([f("체지방을 태워 주는", "FOOD-03"), f("체지방을 태워 주는", "FOOD-07", "medium")]).result;
+    assert.equal(once.findings.length, 1);
+    assert.equal(once.merged_count, 1);
+  });
+
   test("AI 결과가 없으면 모든 후보가 dismissed", () => {
     const { candidates, result } = run([]);
     assert.equal(result.findings.length, 0);
@@ -126,6 +141,25 @@ describe("근거가 있을 때의 안과 보도자료 전체 확인 사항", () 
     assert.deepEqual(ok.if_substantiated, { evidence: "원산지 증명 자료", suggestion: quote });
     assert.equal(run([sub("  ", quote)]).result.findings[0].if_substantiated, null);
     assert.equal(run([sub("시험 자료", "[시험기관] 시험에서 확인됐다.")]).result.findings[0].if_substantiated, null);
+  });
+
+  test("근거가 있어도 쓸 수 없는 기준이면 AI가 근거 안을 줘도 뺀다 (같은 자리에 합쳐진 기준 포함)", () => {
+    const sub = { evidence: "임상시험 결과", suggestion: "당뇨와 고혈압을 예방할 수 있다" };
+    const banned = run([{ ...f("당뇨와 고혈압을 예방할 수 있다", "FOOD-01"), if_substantiated: sub }]).result.findings[0];
+    assert.equal(banned.if_substantiated, null);
+    const merged = run([
+      { ...f("체지방을 태워 주는 효과", "COMMON-06", "high"), if_substantiated: sub },
+      f("체지방을 태워 주는", "FOOD-02", "medium"),
+    ]).result.findings[0];
+    assert.equal(merged.criterion_id, "COMMON-06");
+    assert.equal(merged.if_substantiated, null);
+  });
+
+  test("금지 기준 목록의 id는 모두 기준표에 있다", () => {
+    const all = new Set(
+      (["food", "cosmetics", "medical"] as const).flatMap((ind) => getCriteriaFor(ind).map((i) => i.id)),
+    );
+    for (const id of NO_SUBSTANTIATION) assert.ok(all.has(id), id);
   });
 
   test("확인 사항은 기준 id를 검증하고 같은 기준은 하나만 남긴다", () => {
