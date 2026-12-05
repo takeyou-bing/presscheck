@@ -46,7 +46,7 @@ export function ReviewApp({ pageData }: { pageData: PageData }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ industry, text }),
-        signal: AbortSignal.timeout(75_000),
+        signal: AbortSignal.timeout(160_000),
       });
       const body = (await res.json().catch(() => null)) as ReviewApiResponse | ReviewApiError | null;
       if (!res.ok || !body || "error" in body) {
@@ -176,7 +176,7 @@ export function ReviewApp({ pageData }: { pageData: PageData }) {
             )}
             {loading ? "검수 중…" : "검수하기"}
           </button>
-          {loading && <p className="text-sm text-slate-500">글 길이에 따라 20~30초 걸릴 수 있습니다.</p>}
+          {loading && <p className="text-sm text-slate-500">보통 20~30초 걸리며, 지적할 곳이 많은 긴 글은 1분 넘게 걸릴 수 있습니다.</p>}
         </div>
       </form>
 

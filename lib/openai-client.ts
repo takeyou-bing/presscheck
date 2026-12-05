@@ -29,10 +29,11 @@ export function readEffort(override?: string): ReasoningEffort | null {
 }
 
 /**
- * AI 호출 하나의 최대 대기 시간. API 라우트의 maxDuration(60초) 안에서 정리된 오류를 돌려줄 수 있도록
- * 그보다 짧게 두고, SDK 기본 재시도(2회)는 끈다. 재시도가 붙으면 60초를 넘겨 Vercel이 연결을 끊는다.
+ * AI 호출 하나의 최대 대기 시간. API 라우트의 maxDuration(150초) 안에서 정리된 오류를 돌려줄 수 있도록
+ * 그보다 짧게 두고, SDK 기본 재시도(2회)는 끈다. 재시도가 붙으면 maxDuration을 넘겨 Vercel이 연결을 끊는다.
+ * 위반이 많은 긴 글(3,400자, 지적 20건, 출력 약 6,200토큰)은 70초 정도 걸린다 (2026-12-06 측정).
  */
-export const AI_TIMEOUT_MS = 50_000;
+export const AI_TIMEOUT_MS = 130_000;
 
 let client: OpenAI | null = null;
 export function getClient(): OpenAI {

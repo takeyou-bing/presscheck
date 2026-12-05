@@ -8,7 +8,7 @@ import { polishDraft } from "@/lib/polish";
  * - 보도자료 본문은 저장하지 않고, 응답 외에는 어디에도 출력하지 않는다. 오류 로그에는 업종과 글자 수만 남긴다.
  * - runtime은 지정하지 않는다 (app/api/review/route.ts 주석 참고).
  */
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 const MAX_TEXT_LENGTH = 6000;
 

@@ -355,7 +355,7 @@ function RevisedText({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ industry, draft: text, check_items: held.map((f) => f.quote) }),
-        signal: AbortSignal.timeout(75_000),
+        signal: AbortSignal.timeout(160_000),
       });
       const body = (await res.json().catch(() => null)) as PolishApiResponse | ReviewApiError | null;
       if (!res.ok || !body || "error" in body) {

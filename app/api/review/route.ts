@@ -12,7 +12,7 @@ import { buildReviewResponse } from "@/lib/review-response";
  *   지우라고 안내한다('nodejs' 포함). 기본 런타임이 Node.js이므로 따로 지정하지 않는다.
  *   (node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/runtime.md)
  */
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 // route 파일은 정해진 이름만 export할 수 있으므로 내보내지 않는다
 const MAX_TEXT_LENGTH = 5000;
