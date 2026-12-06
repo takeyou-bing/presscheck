@@ -1,0 +1,93 @@
+# 기준표 출처 법령·고시 개정 확인
+# 매일 00:00 UTC(한국 09:00)에 국가법령정보 Open API로 data/sources.json의 법령·고시를 조회하고,
+# 바뀐 것이 있으면 AI 요약·기준표 수정 초안과 함께 새 브랜치에 커밋해 PR을 연다. main은 직접 바꾸지 않는다.
+# 필요한 설정 (README "개정 확인 자동화" 참고)
+#   Secrets:   OPENAI_API_KEY, LAW_API_OC
+#   Variables: OPENAI_MODEL_SUMMARY (필수), OPENAI_REASONING_EFFORT (선택)
+#   Settings > Actions > General > Workflow permissions: "Allow GitHub Actions to create and approve pull requests"
+name: check-laws
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      mock:
+        description: "가짜 개정 데이터(--mock)로 흐름만 확인 (draft PR로 열림, 병합 금지)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: check-laws
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: 개정 확인 + AI 초안
+        id: check
+        env:
+          LAW_API_OC: ${{ secrets.LAW_API_OC }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL_SUMMARY: ${{ vars.OPENAI_MODEL_SUMMARY }}
+          OPENAI_REASONING_EFFORT: ${{ vars.OPENAI_REASONING_EFFORT }}
+          MOCK: ${{ inputs.mock && '--mock' || '' }}
+        run: |
+          set +e
+          npm run check:laws -- --apply --ai --report="$RUNNER_TEMP/law-report.md" $MOCK
+          code=$?
+          set -e
+          # 일부 출처 확인 실패(종료 코드 1)여도 바뀐 것은 PR로 올리고, 마지막에 작업을 실패로 표시한다
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$RUNNER_TEMP/law-report.md" ]; then cat "$RUNNER_TEMP/law-report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: 기준표 검사
+        if: steps.check.outputs.changed == 'true'
+        run: npm run validate
+
+      - name: 새 브랜치에 커밋하고 PR 열기
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNATURE: ${{ steps.check.outputs.signature }}
+          TITLE: ${{ steps.check.outputs.title }}
+          IS_MOCK: ${{ inputs.mock && 'true' || 'false' }}
+        run: |
+          branch="law-update/${SIGNATURE}"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "같은 개정으로 이미 만든 브랜치($branch)가 있어 PR을 새로 열지 않습니다." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/sources.json data/criteria
+          git commit -m "$TITLE" -m "scripts/check-laws.ts --apply --ai 자동 실행 결과. 기준표 수정은 AI 초안이므로 원문 확인 후 병합."
+          git push origin "$branch"
+          draft=""
+          if [ "$IS_MOCK" = "true" ]; then draft="--draft"; fi
+          gh pr create --base main --head "$branch" --title "$TITLE" --body-file "$RUNNER_TEMP/law-report.md" $draft
+
+      # --mock은 "검색 실패" 흐름도 보여 주려고 일부러 1건을 실패시키므로 제외
+      - name: 확인 실패가 있으면 작업 실패로 표시
+        if: steps.check.outputs.exit_code != '0' && !inputs.mock
+        run: |
+          echo "일부 출처를 확인하지 못했습니다. 위 로그의 [확인 실패]를 보세요."
+          exit 1

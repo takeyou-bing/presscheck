@@ -12,7 +12,8 @@
     "todo": "tsx scripts/list-todos.ts",
     "review:sample": "tsx --conditions=react-server scripts/review-sample.ts",
     "eval": "tsx --conditions=react-server scripts/eval.ts",
-    "check:laws": "tsx scripts/check-laws.ts"
+    "check:laws": "tsx --conditions=react-server scripts/check-laws.ts",
+    "guideline:reminder": "tsx scripts/guideline-reminder.ts"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -100,6 +100,7 @@ npm run dev                   # http://localhost:3000
 | `npm run todo` | 기준표에 남은 `TODO-확인` 위치 |
 | `npm run review:sample` | 평가셋 일부를 실제 API로 검수해 출력 (API 호출 발생) |
 | `npm run check:laws` | 기준표 출처 법령·고시의 개정 여부 확인 (국가법령정보 API, 아래 "법령·고시 개정 확인") |
+| `npm run guideline:reminder` | `watch`가 `manual`인 가이드라인의 확인 알림 본문 출력 (아래 "가이드라인 확인 알림") |
 
 ## 기준표 수정 방법
 
@@ -141,6 +142,7 @@ npm run check:laws -- --init        # law_id가 빈 항목을 이름으로 검�
 npm run check:laws -- --init --apply  # law_id와 api_latest를 sources.json에 저장
 npm run check:laws -- --apply       # 조회 결과(api_latest)를 저장
 npm run check:laws -- --mock        # 가짜 개정 데이터로 흐름 확인 (네트워크·인증값 불필요, 파일 안 고침)
+npm run check:laws -- --mock --ai --report=report.md  # 가짜 개정으로 AI 초안·PR 본문까지 확인 (OpenAI 호출 1회)
 npm run check:laws -- --only=law-medical-service-act,notice-ftc-endorsement
 ```
 
@@ -151,6 +153,73 @@ npm run check:laws -- --only=law-medical-service-act,notice-ftc-endorsement
 - **확인 실패:** 실패한 항목이 있으면 종료 코드 1로 끝납니다.
   - 이름이 조금 다른 항목이 검색되면 `name`을 공식 명칭으로 고치라고 안내합니다.
   - 고시가 검색되지 않으면 `watch`를 `manual`로 바꾸자고 제안합니다.
+- **AI 초안(`--ai`):** 개정이 감지되면 저장해 둔 이전 일련번호와 새 일련번호로 본문(`lawService.do`)을 받아 바뀐 조문(신설·삭제 포함)을 찾습니다.
+  - 바뀐 조문과 그 출처를 쓰는 기준 항목을 `OPENAI_MODEL_SUMMARY` 모델에 주고 Structured Outputs로 바뀐 내용 요약, 영향받는 기준 id, 기준표 수정 초안(`rule`·`legal_basis`)을 받습니다.
+  - AI가 낸 기준 id는 코드로 검증합니다. 그 출처를 쓰지 않는 항목, 빈 문장, 지금과 같은 문장은 뺍니다.
+  - `--apply`와 함께 쓰면 초안을 `data/criteria`에 씁니다. 파일 서식을 지키려고 해당 문자열만 바꾸고 `checked_at`은 그대로 둡니다. 로컬에서는 쓰지 말고, 아래 자동화가 만든 PR에서 사람이 확인하도록 합니다.
+- **보고서(`--report=파일`):** 요약, 바뀐 조문, 영향 기준, 수정 초안, 법령 원문 링크, 검토 체크리스트를 담은 마크다운을 씁니다. PR 본문으로 쓰입니다.
+
+### 개정 확인 자동화 (GitHub Actions)
+
+`.github/workflows/check-laws.yml`이 매일 00:00 UTC(한국 09:00)에 실행됩니다. Actions 탭에서 **Run workflow**로 수동 실행할 수도 있습니다.
+
+1. `npm run check:laws -- --apply --ai --report=…`를 실행합니다.
+2. `data/sources.json`이나 기준표가 바뀌었으면 `npm run validate`를 통과한 뒤 새 브랜치 `law-update/<서명>`에 커밋하고 `main`으로 가는 PR을 엽니다. `main`은 직접 바꾸지 않습니다.
+   - PR 본문은 위 보고서(요약, 영향 기준, 수정 초안, 법령 원문 링크)입니다.
+   - 같은 개정으로 만든 브랜치가 이미 있으면 PR을 다시 열지 않습니다.
+3. 확인 실패가 있으면 PR은 열되 작업은 실패로 표시됩니다.
+
+수동 실행 때 **mock**을 체크하면 가짜 개정 데이터로 실행합니다. AI 초안까지 만들고 `[MOCK]` 제목의 draft PR을 엽니다. 확인용이므로 병합하지 말고 닫으세요.
+
+저장소 설정 (한 번만)
+
+| 위치 | 이름 | 값 |
+|---|---|---|
+| Settings → Secrets and variables → Actions → **Secrets** | `OPENAI_API_KEY` | OpenAI API 키 |
+| 〃 **Secrets** | `LAW_API_OC` | 국가법령정보 공동활용 인증값 |
+| 〃 **Variables** | `OPENAI_MODEL_SUMMARY` | 요약에 쓸 모델 ID (`.env.local`과 같게) |
+| 〃 **Variables** (선택) | `OPENAI_REASONING_EFFORT` | 추론 강도 |
+| Settings → Actions → General → Workflow permissions | | **Allow GitHub Actions to create and approve pull requests** 체크 |
+
+- 워크플로 권한은 `contents: write`, `pull-requests: write`입니다.
+- 국가법령정보 공동활용 신청 때 서버 IP·도메인을 등록합니다. GitHub 러너의 IP는 매번 바뀌므로, Actions에서만 확인 실패(JSON이 아닌 응답)가 나면 공동활용 신청 정보의 IP 설정을 확인하세요.
+
+PR을 받은 뒤
+
+1. PR 본문의 원문 링크에서 개정 전후 조문과 부칙(시행일)을 확인합니다.
+2. 기준표 수정 초안이 원문과 맞는지 확인하고, 필요하면 그 브랜치에서 고칩니다.
+3. 확인한 기준 항목의 `checked_at`과 해당 출처의 `last_checked`를 확인한 날짜로 고칩니다.
+4. 시행일이 미래면 `data/upcoming.json`도 검토합니다.
+5. 체크리스트를 다 채우면 병합합니다.
+
+## 가이드라인 확인 알림
+
+가이드라인(`watch: "manual"`)은 API로 개정을 감시할 수 없습니다. `.github/workflows/guideline-reminder.yml`이 매월 1일 00:00 UTC(한국 09:00)에 **"가이드라인 확인 필요 (YYYY-MM)"** 이슈를 엽니다. Actions 탭에서 수동 실행할 수도 있습니다.
+
+- 이슈에는 각 가이드라인의 이름, 링크, 마지막 확인일(`last_checked`)이 들어갑니다.
+- 권한은 `issues: write`입니다.
+- 같은 제목의 열린 이슈가 있으면 새로 열지 않습니다.
+- 본문은 `npm run guideline:reminder`로 로컬에서도 볼 수 있습니다.
+
+### 확인한 뒤 `last_checked` 고치기
+
+1. 이슈의 링크에서 새 판(개정판·개정 안내)이 나왔는지 확인합니다.
+2. **바뀐 것이 없으면:** `data/sources.json`에서 그 출처의 `last_checked`만 확인한 날짜로 고칩니다.
+
+   ```json
+   {
+     "source_id": "guideline-mfds-cosmetics-ad",
+     "watch": "manual",
+     "last_checked": "2027-01-02"
+   }
+   ```
+
+3. **새 판이 나왔으면:**
+   - `name`과 `url`을 새 판으로 고칩니다.
+   - 그 출처를 쓰는 기준 항목을 원문과 대조해 고칩니다. 예시·예외의 `source_id`로 찾을 수 있습니다.
+   - 고친 항목의 `checked_at`과 출처의 `last_checked`를 확인한 날짜로 고칩니다.
+4. `npm run validate`로 확인합니다.
+5. 커밋하거나 PR로 올리고 이슈를 닫습니다.
 
 ## 평가 방법
 

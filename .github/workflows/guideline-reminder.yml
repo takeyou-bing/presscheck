@@ -1,0 +1,44 @@
+# 가이드라인 확인 알림
+# 매월 1일 00:00 UTC(한국 09:00)에 data/sources.json에서 watch가 manual인 가이드라인의
+# 이름·링크·마지막 확인일을 담은 "가이드라인 확인 필요" 이슈를 연다. (README "가이드라인 확인 알림" 참고)
+name: guideline-reminder
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: 이슈 본문 만들기
+        id: body
+        run: npm run guideline:reminder -- --out="$RUNNER_TEMP/guideline-issue.md"
+
+      - name: 이슈 열기
+        if: steps.body.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.body.outputs.title }}
+        run: |
+          # 같은 제목의 열린 이슈가 있으면 새로 열지 않는다 (같은 달에 수동 실행을 여러 번 한 경우)
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ -n "$existing" ]; then
+            echo "이미 열린 이슈 #$existing 이 있어 새로 열지 않습니다." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/guideline-issue.md"
