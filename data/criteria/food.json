@@ -75,7 +75,7 @@
         { "text": "발육기·성장기·임신수유기·갱년기 등에 있는 사람의 영양보급을 목적으로 개발된 제품이라는 표시·광고 (별표 1 제3호라목)", "source_id": "law-food-labeling-decree" },
         { "text": "건강기능식품으로 인정받은 제품이 인정받은 기능성 범위 안에서 쓰는 표현", "source_id": "notice-mfds-hff-ingredient" }
       ],
-      "checked_at": "2026-12-03"
+      "checked_at": "2026-12-06"
     },
     {
       "id": "FOOD-04",
@@ -96,7 +96,7 @@
       "exceptions": [
         { "text": "인정 기능성 문구를 그대로 쓰면서 섭취량·섭취 시 주의사항을 함께 표시한 경우", "source_id": "notice-mfds-hff-ingredient" }
       ],
-      "checked_at": "2026-12-03"
+      "checked_at": "2026-12-06"
     },
     {
       "id": "FOOD-05",
