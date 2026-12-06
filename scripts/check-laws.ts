@@ -150,13 +150,37 @@ const usedBy = criteriaUsing();
 type Search = (target: LawTarget, query: string, source: Source) => Promise<LawRecord[]>;
 type Body = (target: LawTarget, serial: string, source: Source) => Promise<Article[]>;
 
-async function getJson(url: URL, oc: string): Promise<unknown> {
-  let res: Response;
-  try {
-    res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  } catch (e) {
-    throw new Error(`연결 실패: ${(e as Error).name === "TimeoutError" ? "20초 안에 응답 없음" : (e as Error).message}`);
+/** 재시도 간격(ms). 해외(GitHub 러너)에서 첫 연결이 끊기는 일이 있어 연결 실패·5xx만 다시 시도한다. */
+const RETRY_DELAYS = [3_000, 8_000];
+
+/** fetch 오류의 실제 원인 (Node는 "fetch failed" 뒤 cause에 코드·메시지를 둔다). 인증값은 지운다. */
+function describeFetchError(e: unknown, oc: string): string {
+  const err = e as Error & { cause?: { code?: string; message?: string } };
+  if (err.name === "TimeoutError") return "20초 안에 응답 없음";
+  const cause = err.cause ? [err.cause.code, err.cause.message].filter(Boolean).join(" ") : "";
+  const msg = cause ? `${err.message} (${cause})` : err.message;
+  return oc ? msg.replaceAll(oc, "***") : msg;
+}
+
+async function fetchWithRetry(url: URL, oc: string): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let problem: string;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (res.status < 500) return res;
+      problem = `HTTP ${res.status}`;
+      if (attempt >= RETRY_DELAYS.length) return res;
+    } catch (e) {
+      problem = `연결 실패: ${describeFetchError(e, oc)}`;
+      if (attempt >= RETRY_DELAYS.length) throw new Error(`${problem} (${attempt + 1}회 시도)`);
+    }
+    console.log(`  … ${problem} — ${RETRY_DELAYS[attempt] / 1000}초 뒤 다시 시도`);
+    await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt]));
   }
+}
+
+async function getJson(url: URL, oc: string): Promise<unknown> {
+  const res = await fetchWithRetry(url, oc);
   const text = await res.text();
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   try {
@@ -535,13 +559,17 @@ function buildReport(outcomes: Outcome[], analyses: Analysis[], fails: Outcome[]
   if (MOCK) {
     md.push("> [!WARNING]", "> **가짜 데이터(--mock)로 만든 PR입니다.** 일련번호·조문은 흐름 확인용 가상 값이니 병합하지 말고 닫아 주세요.", "");
   }
+  const byKind = (k: Outcome["kind"]) => outcomes.filter((o) => o.kind === k) as WithChanges[];
+  const hasUpdates = outcomes.some((o) => "changes" in o);
   md.push(
-    "`scripts/check-laws.ts`가 국가법령정보 공동활용 Open API로 `data/sources.json`의 법령·고시를 조회해 만든 PR입니다. " +
-      "기준표 수정은 AI 초안이므로 **원문과 대조해 확인한 뒤** 병합하세요 (CLAUDE.md 규칙 5).",
+    hasUpdates
+      ? "`scripts/check-laws.ts`가 국가법령정보 공동활용 Open API로 `data/sources.json`의 법령·고시를 조회해 만든 PR입니다. " +
+          "기준표 수정은 AI 초안이므로 **원문과 대조해 확인한 뒤** 병합하세요 (CLAUDE.md 규칙 5)."
+      : "`scripts/check-laws.ts`가 국가법령정보 공동활용 Open API로 `data/sources.json`의 법령·고시를 조회한 결과입니다. 바뀐 것이 없어 PR은 만들지 않았습니다.",
     "",
   );
-
-  const byKind = (k: Outcome["kind"]) => outcomes.filter((o) => o.kind === k) as WithChanges[];
+  const same = outcomes.filter((o) => o.kind === "same").length;
+  md.push(`조회 대상 ${outcomes.length}건 · 변경 없음 ${same}건 · 확인 실패 ${fails.length}건`, "");
   const revised = byKind("revised");
   if (revised.length) {
     md.push(`### 개정 감지 ${revised.length}건`, "");
@@ -618,6 +646,7 @@ function buildReport(outcomes: Outcome[], analyses: Analysis[], fails: Outcome[]
     md.push(`### 확인 실패 ${fails.length}건`, "", ...fails.flatMap((f) => failLines(f as Extract<Outcome, { kind: "fail" }>).map((l, i) => (i ? `  - ${l}` : `- ${l}`))), "");
   }
 
+  if (!hasUpdates) return md.join("\n");
   md.push(
     "### 검토 체크리스트",
     "",
