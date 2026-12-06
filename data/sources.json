@@ -4,162 +4,306 @@
     "name": "표시·광고의 공정화에 관한 법률",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "002011",
     "url": "https://www.law.go.kr/법령/표시ㆍ광고의공정화에관한법률",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "268659",
+      "announced_on": "2025-01-21",
+      "number": "20712",
+      "effective_on": "2025-01-21",
+      "revision": "타법개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-food-labeling-act",
     "name": "식품 등의 표시·광고에 관한 법률",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "013094",
     "url": "https://www.law.go.kr/법령/식품등의표시ㆍ광고에관한법률",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "286269",
+      "announced_on": "2026-05-26",
+      "number": "21707",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-food-labeling-decree",
     "name": "식품 등의 표시·광고에 관한 법률 시행령",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "013453",
     "url": "https://www.law.go.kr/법령/식품등의표시ㆍ광고에관한법률시행령",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "273545",
+      "announced_on": "2025-09-02",
+      "number": "35734",
+      "effective_on": "2025-09-19",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-food-labeling-rule",
     "name": "식품 등의 표시·광고에 관한 법률 시행규칙",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "013475",
     "url": "https://www.law.go.kr/법령/식품등의표시ㆍ광고에관한법률시행규칙",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "292043",
+      "announced_on": "2026-11-26",
+      "number": "02173",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-cosmetics-act",
     "name": "화장품법",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "002015",
     "url": "https://www.law.go.kr/법령/화장품법",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "286275",
+      "announced_on": "2026-05-26",
+      "number": "21709",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-cosmetics-rule",
     "name": "화장품법 시행규칙",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "008741",
     "url": "https://www.law.go.kr/법령/화장품법시행규칙",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "292311",
+      "announced_on": "2026-11-26",
+      "number": "02176",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-medical-service-act",
     "name": "의료법",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "001788",
     "url": "https://www.law.go.kr/법령/의료법",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "279731",
+      "announced_on": "2025-11-11",
+      "number": "21111",
+      "effective_on": "2026-11-12",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-medical-service-decree",
     "name": "의료법 시행령",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "004482",
     "url": "https://www.law.go.kr/법령/의료법시행령",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "283151",
+      "announced_on": "2026-02-10",
+      "number": "36083",
+      "effective_on": "2026-02-10",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-pharmaceutical-affairs-act",
     "name": "약사법",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "001783",
     "url": "https://www.law.go.kr/법령/약사법",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "286219",
+      "announced_on": "2026-05-26",
+      "number": "21692",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "law-drug-safety-rule",
     "name": "의약품 등의 안전에 관한 규칙",
     "type": "law",
     "watch": "api",
-    "law_id": "",
+    "law_id": "011794",
     "url": "https://www.law.go.kr/법령/의약품등의안전에관한규칙",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "292313",
+      "announced_on": "2026-11-26",
+      "number": "02174",
+      "effective_on": "2026-11-27",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-ftc-unfair-ad-types",
     "name": "부당한 표시·광고행위의 유형 및 기준 지정고시 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "34717",
     "url": "https://www.law.go.kr/행정규칙/부당한표시ㆍ광고행위의유형및기준지정고시",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000184414",
+      "announced_on": "2019-12-12",
+      "number": "2019-11",
+      "effective_on": "2019-12-12",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-ftc-endorsement",
     "name": "추천·보증 등에 관한 표시·광고 심사지침 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "35032",
     "url": "https://www.law.go.kr/행정규칙/추천ㆍ보증등에관한표시ㆍ광고심사지침",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000280130",
+      "announced_on": "2026-06-01",
+      "number": "499",
+      "effective_on": "2026-06-01",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-ftc-environmental",
     "name": "환경 관련 표시·광고에 관한 심사지침 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "35037",
     "url": "https://www.law.go.kr/행정규칙/환경관련표시·광고에관한심사지침",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000228518",
+      "announced_on": "2023-08-31",
+      "number": "442",
+      "effective_on": "2023-09-01",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-ftc-substantiation",
     "name": "표시ㆍ광고 내용의 실증에 관한 운영 고시 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "20246",
     "url": "https://www.law.go.kr/행정규칙/표시ㆍ광고내용의실증에관한운영고시",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000284664",
+      "announced_on": "2026-09-03",
+      "number": "2026-15",
+      "effective_on": "2026-09-03",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-ftc-important-info",
     "name": "중요한 표시·광고사항 고시 (공정거래위원회)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "20254",
     "url": "https://www.law.go.kr/행정규칙/중요한표시·광고사항고시",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000267710",
+      "announced_on": "2025-11-12",
+      "number": "2025-9",
+      "effective_on": "2025-11-12",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-mfds-food-unfair-ad",
     "name": "식품등의 부당한 표시 또는 광고의 내용 기준 (식품의약품안전처 고시)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "69549",
     "url": "https://www.law.go.kr/행정규칙/식품등의부당한표시또는광고의내용기준",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000269428",
+      "announced_on": "2025-12-04",
+      "number": "2025-79",
+      "effective_on": "2025-12-04",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-mfds-hff-ingredient",
-    "name": "건강기능식품 기능성 원료 및 기준·규격 인정에 관한 규정 (식품의약품안전처 고시)",
+    "name": "건강기능식품의 기능성 원료 및 기준·규격 인정에 관한 규정 (식품의약품안전처 고시)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "37971",
     "url": "https://www.law.go.kr/행정규칙/건강기능식품기능성원료및기준ㆍ규격인정에관한규정",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000289232",
+      "announced_on": "2026-12-03",
+      "number": "2026-78",
+      "effective_on": "2026-12-03",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "notice-mfds-cosmetics-substantiation",
     "name": "화장품 표시·광고 실증에 관한 규정 (식품의약품안전처 고시)",
     "type": "notice",
     "watch": "api",
-    "law_id": "",
+    "law_id": "41277",
     "url": "https://www.law.go.kr/행정규칙/화장품표시·광고실증에관한규정",
-    "last_checked": "2026-12-03"
+    "last_checked": "2026-12-03",
+    "api_latest": {
+      "serial": "2100000288074",
+      "announced_on": "2026-11-10",
+      "number": "2026-76",
+      "effective_on": "2027-11-11",
+      "revision": "일부개정",
+      "checked_on": "2026-12-06"
+    }
   },
   {
     "source_id": "guideline-mfds-cosmetics-ad",

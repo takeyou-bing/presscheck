@@ -99,6 +99,7 @@ npm run dev                   # http://localhost:3000
 | `npm run validate` | 기준표·출처·시행 예정 규제·평가셋·예시의 형식과 id 연결 검사 |
 | `npm run todo` | 기준표에 남은 `TODO-확인` 위치 |
 | `npm run review:sample` | 평가셋 일부를 실제 API로 검수해 출력 (API 호출 발생) |
+| `npm run check:laws` | 기준표 출처 법령·고시의 개정 여부 확인 (국가법령정보 API, 아래 "법령·고시 개정 확인") |
 
 ## 기준표 수정 방법
 
@@ -126,6 +127,30 @@ npm run dev                   # http://localhost:3000
    - **근거가 있어도 쓸 수 없는 표현을 다루는 기준(질병 치료, 치료경험담, 비방 등)을 추가했다면:** `lib/verify.ts`의 `NO_SUBSTANTIATION` 목록에도 넣습니다.
    - **기준 id를 지우거나 바꿨다면:** 평가셋(`eval/cases`)과 예시(`data/examples`)의 정답도 고칩니다. `npm run validate`가 알려 줍니다.
 5. 기준표가 바뀌면 프롬프트 앞부분이 달라지므로, 평가를 다시 돌려 결과를 비교합니다(아래 "평가 방법").
+
+## 법령·고시 개정 확인
+
+`data/sources.json`에서 `watch`가 `api`인 법령(`law`)과 고시(`notice`, 행정규칙)를 [국가법령정보 공동활용 Open API](https://open.law.go.kr/LSO/openApi/guideList.do)로 조회합니다. 최신 공포일(발령일), 시행일, 일련번호, ID를 저장된 값(`api_latest`)과 비교해 바뀐 것을 보여 줍니다.
+
+- 인증값: `.env.local`의 `LAW_API_OC`. 출력에는 나오지 않습니다.
+- 사용 API: 현행법령(공포일) 목록 조회 `lawSearch.do?target=law`, 행정규칙 목록 조회 `lawSearch.do?target=admrul`
+
+```bash
+npm run check:laws                  # 확인 모드(기본, --dry-run과 같음): 조회·비교만, 파일은 그대로
+npm run check:laws -- --init        # law_id가 빈 항목을 이름으로 검색해 채울 값을 보여 줌
+npm run check:laws -- --init --apply  # law_id와 api_latest를 sources.json에 저장
+npm run check:laws -- --apply       # 조회 결과(api_latest)를 저장
+npm run check:laws -- --mock        # 가짜 개정 데이터로 흐름 확인 (네트워크·인증값 불필요, 파일 안 고침)
+npm run check:laws -- --only=law-medical-service-act,notice-ftc-endorsement
+```
+
+- **개정 감지:** 일련번호나 공포(발령)일이 바뀌면 개정으로 보고, 그 출처를 쓰는 기준 항목 id를 함께 보여 줍니다.
+  - 기준표는 원문을 확인한 뒤 사람이 고칩니다.
+  - 시행일이 오늘 이후면 `data/upcoming.json`에 추가할지 검토하라고 알려 줍니다.
+- **값을 저장할 때:** `--apply`는 `law_id`와 `api_latest`만 고칩니다. `last_checked`는 사람이 원문을 확인한 날이라 바꾸지 않습니다.
+- **확인 실패:** 실패한 항목이 있으면 종료 코드 1로 끝납니다.
+  - 이름이 조금 다른 항목이 검색되면 `name`을 공식 명칭으로 고치라고 안내합니다.
+  - 고시가 검색되지 않으면 `watch`를 `manual`로 바꾸자고 제안합니다.
 
 ## 평가 방법
 

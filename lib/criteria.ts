@@ -61,6 +61,23 @@ export const SourceSchema = z.object({
   law_id: z.string(),
   url: z.string(),
   last_checked: CheckedDateSchema,
+  /** 국가법령정보 API로 마지막으로 확인한 최신 공포(발령) 정보. scripts/check-laws.ts --apply가 채운다. */
+  api_latest: z
+    .object({
+      /** 법령일련번호 / 행정규칙일련번호 (개정될 때마다 바뀜) */
+      serial: z.string(),
+      /** 공포일 / 발령일 */
+      announced_on: z.iso.date(),
+      /** 공포번호 / 발령번호 */
+      number: z.string(),
+      /** 시행일 */
+      effective_on: z.iso.date(),
+      /** 제개정구분명 (일부개정, 전부개정 등) */
+      revision: z.string(),
+      /** API로 확인한 날 */
+      checked_on: z.iso.date(),
+    })
+    .optional(),
 });
 
 export const SourcesFileSchema = z.array(SourceSchema);
