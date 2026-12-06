@@ -32,7 +32,7 @@ describe("review-prompt", () => {
   });
 
   test("출력 스키마: findings(근거가 있을 때의 안 포함), checks, summary", () => {
-    const finding = { quote: "q", criterion_id: "FOOD-01", risk: "review", reason: "r", suggestion: "s", explanation: "e" };
+    const finding = { quote: "q", criterion_id: "FOOD-01", related_criterion_ids: ["FOOD-04"], risk: "review", reason: "r", suggestion: "s", explanation: "e" };
     const ok = ReviewOutputSchema.safeParse({
       findings: [
         { ...finding, if_substantiated: null },
@@ -45,6 +45,10 @@ describe("review-prompt", () => {
     // Structured Outputs는 필드를 빠뜨릴 수 없으므로 if_substantiated와 checks도 반드시 있어야 한다
     assert.ok(!ReviewOutputSchema.safeParse({ findings: [finding], checks: [], summary: "" }).success);
     assert.ok(!ReviewOutputSchema.safeParse({ findings: [], summary: "" }).success);
+    // 함께 해당하는 기준(related_criterion_ids)도 빠뜨릴 수 없다 (없으면 빈 배열)
+    const { related_criterion_ids: _omit, ...noRelated } = finding;
+    void _omit;
+    assert.ok(!ReviewOutputSchema.safeParse({ findings: [{ ...noRelated, if_substantiated: null }], checks: [], summary: "" }).success);
     assert.ok(!ReviewOutputSchema.safeParse({ findings: [{ quote: "q", risk: "low" }], summary: "" }).success);
   });
 });

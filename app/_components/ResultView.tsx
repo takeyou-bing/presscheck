@@ -120,7 +120,26 @@ function FindingCard({
             </dd>
           )}
           {f.related_criterion_ids.length > 0 && (
-            <dd className="mt-1 text-xs text-slate-500">함께 걸린 기준: {f.related_criterion_ids.join(", ")}</dd>
+            <dd className="mt-2 rounded border border-slate-200 px-2.5 py-2 text-xs text-slate-600">
+              <span className="font-semibold text-slate-500">함께 걸린 기준</span>
+              <ul className="mt-1 grid gap-1">
+                {f.related_criterion_ids.map((id) => {
+                  const r = criteria.find((c) => c.id === id);
+                  return (
+                    <li key={id} className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-slate-500">{id}</span>
+                      {r ? (
+                        <>
+                          <span className="font-medium text-slate-700">{r.category}</span>
+                          <SourceTypeBadge type={r.source_type} />
+                          <span>{r.legal_basis}</span>
+                        </>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </dd>
           )}
         </div>
         <div>

@@ -98,7 +98,7 @@ const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 const client = new OpenAI({ apiKey: serverEnv.openaiApiKey() });
 
 type Usage = { input_tokens: number; cached_input_tokens: number; output_tokens: number; reasoning_tokens: number };
-type Scored = { quote: string; criterion_id?: string; risk?: string; start: number; end: number };
+type Scored = { quote: string; criterion_id?: string; related_criterion_ids?: string[]; risk?: string; start: number; end: number };
 type CaseRun = {
   id: string;
   type: string;
@@ -107,6 +107,8 @@ type CaseRun = {
   duration_ms: number;
   usage: Usage | null;
   findings: Scored[];
+  /** B: 보도자료 전체 확인 사항(checks)의 기준 id. 광고로 쓰일 때만 적용되는 항목은 지적 대신 여기로 간다. */
+  check_ids?: string[];
   /** B: 사후 검증으로 뺀 건수 / A: 원문에서 찾지 못한 인용 수 */
   removed: number;
 };
@@ -169,7 +171,15 @@ async function runPipeline(c: EvalCase, effort: string | undefined): Promise<Cas
   return {
     ...base,
     ok: true,
-    findings: r.verify.findings.map((f) => ({ quote: f.quote, criterion_id: f.criterion_id, risk: f.risk, start: f.start, end: f.end })),
+    findings: r.verify.findings.map((f) => ({
+      quote: f.quote,
+      criterion_id: f.criterion_id,
+      related_criterion_ids: f.related_criterion_ids,
+      risk: f.risk,
+      start: f.start,
+      end: f.end,
+    })),
+    check_ids: r.verify.checks.map((c) => c.criterion_id),
     removed: r.verify.removed.count,
   };
 }
@@ -188,7 +198,12 @@ function scoreCase(c: EvalCase, r: CaseRun) {
     return {
       quote: ex.quote,
       hit: hits.length > 0,
-      hit_with_id: hits.some((f) => f.criterion_id !== undefined && ex.criterion_ids.includes(f.criterion_id)),
+      // 대표 기준이나 함께 든 기준 중 하나가 정답 기준이면 기준까지 맞은 것으로 본다
+      hit_with_id: hits.some((f) =>
+        [f.criterion_id, ...(f.related_criterion_ids ?? [])].some((id) => id !== undefined && ex.criterion_ids.includes(id)),
+      ),
+      // 구절 지적은 없지만 같은 기준이 확인 사항(checks)으로 나온 경우 (B만)
+      in_checks: hits.length === 0 && (r.check_ids ?? []).some((id) => ex.criterion_ids.includes(id)),
     };
   });
   const findings = r.findings.map((f) => ({
@@ -239,6 +254,7 @@ async function main() {
       detected: exp.filter((e) => e.hit).length,
       detected_with_id: run.method === "B" ? exp.filter((e) => e.hit_with_id).length : null,
       detection_rate: exp.length ? exp.filter((e) => e.hit).length / exp.length : 0,
+      moved_to_checks: run.method === "B" ? exp.filter((e) => e.in_checks).length : null,
       findings_total: fs.length,
       false_positives: fs.filter((f) => !f.matches_expected).length,
       false_positives_in_clean_cases: cs.filter((c) => c.type === "clean").reduce((a, c) => a + c.findings.length, 0),
@@ -258,6 +274,7 @@ async function main() {
   const rows: [string, (m: (typeof metrics)[number]) => string][] = [
     ["탐지율 (위치)", (m) => `${pct(m.detection_rate)} (${m.detected}/${m.expected_total})`],
     ["탐지 (위치+기준 id)", (m) => (m.detected_with_id === null ? "-" : `${m.detected_with_id}/${m.expected_total}`)],
+    ["놓친 것 중 확인 사항으로 분리", (m) => (m.moved_to_checks === null ? "-" : String(m.moved_to_checks))],
     ["지적 수", (m) => String(m.findings_total)],
     ["오탐 수 (정답 밖 지적)", (m) => String(m.false_positives)],
     ["  └ 문제없는 자료에서", (m) => String(m.false_positives_in_clean_cases)],

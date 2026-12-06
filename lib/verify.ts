@@ -6,7 +6,8 @@ import { escapeRegExp, type RuleCandidate } from "./rules";
 
 /**
  * AI 검수 결과 사후 검증 (CLAUDE.md 규칙 3).
- * 1) criterion_id가 선택 업종·공통 기준표에 없으면 뺀다.
+ * 1) criterion_id가 선택 업종·공통 기준표에 없으면 뺀다. related_criterion_ids(같은 구절이 함께 해당하는 기준)도
+ *    기준표에 없는 id와 대표 기준과 같은 id는 지운다.
  * 2) quote가 원문에 없으면 뺀다. 띄어쓰기·줄바꿈 차이는 허용하고, 위치는 원문 기준으로 다시 잡는다.
  * 3) 위치가 겹치는 AI 결과는 하나로 합친다 (위험도가 높은 것, 같으면 긴 구절을 남김).
  * 4) 금지어 후보와 합친다. AI 결과와 겹친 후보는 그 결과의 출처에 rule로 붙이고,
@@ -42,7 +43,7 @@ export type VerifiedFinding = {
   sources: FindingSource[];
   /** 이 위치에서 걸린 금지어 후보 */
   rule_matches: { criterion_id: string; match: string }[];
-  /** 같은 위치에 겹쳐서 합쳐진 다른 AI 지적의 기준 id */
+  /** 이 구절이 함께 해당하는 다른 기준 id (AI가 함께 든 기준 + 같은 위치에 겹쳐서 합쳐진 다른 지적의 기준) */
   related_criterion_ids: string[];
 };
 
@@ -151,7 +152,7 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
   const removed: RemovedFinding[] = [];
 
   // 1)·2) 기준 id와 인용 검증
-  type Located = ReviewFinding & { start: number; end: number; item: CriterionItem };
+  type Located = ReviewFinding & { start: number; end: number; item: CriterionItem; related: string[] };
   const located: Located[] = [];
   // 인용 문구(공백 무시)별로 이미 배정한 위치
   const placed = new Map<string, { start: number; end: number }[]>();
@@ -171,7 +172,9 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
       continue;
     }
     placed.set(key, [...prev, pos]);
-    located.push({ ...f, criterion_id: item.id, ...pos, item });
+    // 함께 든 기준은 기준표에 있는 것만 남긴다 (대표 기준 하나로 지적은 유효하므로 지적 자체는 빼지 않음)
+    const related = (f.related_criterion_ids ?? []).map((id) => id.trim()).filter((id) => items.has(id) && id !== item.id);
+    located.push({ ...f, criterion_id: item.id, ...pos, item, related });
   }
 
   // 3) 겹치는 AI 결과를 묶는다 (위치 순으로 훑으며 겹치면 같은 묶음)
@@ -196,7 +199,8 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
       (a, b) => RISK_RANK[b.risk] - RISK_RANK[a.risk] || b.end - b.start - (a.end - a.start) || a.start - b.start,
     )[0];
     merged_count += cluster.length - 1;
-    const related = [...new Set(cluster.map((f) => f.criterion_id))].filter((id) => id !== winner.criterion_id);
+    const allIds = [...new Set([winner.criterion_id, ...cluster.flatMap((f) => [f.criterion_id, ...f.related])])];
+    const related = allIds.filter((id) => id !== winner.criterion_id);
     const matches = candidates.filter((c) => cluster.some((f) => c.start < f.end && f.start < c.end));
     matches.forEach((c) => confirmed.add(c));
     return {
@@ -212,8 +216,8 @@ export function verifyFindings({ text, industry, findings, checks = [], candidat
       end: winner.end,
       reason: winner.reason,
       suggestion: winner.suggestion,
-      // 같은 자리에 금지 기준이 하나라도 걸려 있으면 근거가 있어도 쓸 수 없다
-      if_substantiated: cluster.some((f) => NO_SUBSTANTIATION.has(f.criterion_id))
+      // 같은 자리에 금지 기준이 하나라도 걸려 있으면(함께 든 기준 포함) 근거가 있어도 쓸 수 없다
+      if_substantiated: allIds.some((id) => NO_SUBSTANTIATION.has(id))
         ? null
         : cleanSubstantiated(text.slice(winner.start, winner.end), winner.if_substantiated),
       explanation: winner.explanation,

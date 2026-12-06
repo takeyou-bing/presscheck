@@ -6,7 +6,7 @@ import { findCandidates } from "./rules";
 import { locateQuote, NO_SUBSTANTIATION, verifyFindings } from "./verify";
 
 function f(quote: string, criterion_id: string, risk: ReviewFinding["risk"] = "high"): ReviewFinding {
-  return { quote, criterion_id, risk, reason: "이유", suggestion: `수정(${criterion_id})`, if_substantiated: null, explanation: "설명" };
+  return { quote, criterion_id, related_criterion_ids: [], risk, reason: "이유", suggestion: `수정(${criterion_id})`, if_substantiated: null, explanation: "설명" };
 }
 
 const TEXT =
@@ -153,6 +153,21 @@ describe("근거가 있을 때의 안과 보도자료 전체 확인 사항", () 
     ]).result.findings[0];
     assert.equal(merged.criterion_id, "COMMON-06");
     assert.equal(merged.if_substantiated, null);
+  });
+
+  test("AI가 함께 든 기준은 기준표에 있는 것만 남기고, 금지 기준이 있으면 근거 안을 뺀다", () => {
+    const sub = { evidence: "시험 자료", suggestion: "체지방을 태워 주는 효과도 있다." };
+    const r = run([
+      { ...f("식사 후 마시면 체지방을 태워 주는 효과도 있다.", "COMMON-06", "high"), related_criterion_ids: ["FOOD-01", "MED-01", "COMMON-06", " FOOD-04 "], if_substantiated: sub },
+    ]).result.findings[0];
+    assert.equal(r.criterion_id, "COMMON-06");
+    assert.deepEqual(r.related_criterion_ids, ["FOOD-01", "FOOD-04"]);
+    assert.equal(r.if_substantiated, null);
+    const merged = run([
+      { ...f("체지방을 태워 주는 효과", "COMMON-06", "high"), related_criterion_ids: ["FOOD-04"] },
+      f("체지방을 태워 주는", "FOOD-03", "medium"),
+    ]).result.findings[0];
+    assert.deepEqual(merged.related_criterion_ids, ["FOOD-04", "FOOD-03"]);
   });
 
   test("금지 기준 목록의 id는 모두 기준표에 있다", () => {
